@@ -16,8 +16,8 @@ import { needsSteps, toSteps } from './steps.mjs';
 const FILTER = /^([^#\s]*)(##|#@#|#\?#|#@\?#)(.+)$/;
 const HOST = /^[a-z0-9.-]+(\.\*)?$/; // example.com, or example.* for every ending
 
-// Not for us: page fixes (see convert-fixes.mjs), and a :has() inside a :has(), which Chrome rejects.
-const NOT_HIDING = /^\+js\(|^\^|:has\([^)]*:has\(|:-abp-properties\(/;
+// Not for us: page fixes (see convert-fixes.mjs), a :has() inside a :has(), which Chrome rejects, and words of other blockers.
+const NOT_HIDING = /^\+js\(|^\^|:has\([^)]*:has\(|:-abp-properties\(|:others$/;
 const STYLE = /^(.+):style\(([^{}]+)\)$/;
 
 const SELECTORS_PER_BLOCK = 50; // one selector that Chrome rejects takes its whole block down, so blocks are small

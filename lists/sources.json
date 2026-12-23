@@ -8,8 +8,8 @@
     "credit": "The EasyList authors",
     "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
     "licensePage": "https://easylist.to/pages/licence.html",
-    "version": "202610201610",
-    "lastModified": "20 Oct 2026 16:10 UTC"
+    "version": "202612232010",
+    "lastModified": "23 Dec 2026 20:10 UTC"
   },
   {
     "name": "uBlock filters",
@@ -21,7 +21,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Fri, 16 Oct 2026 23:52:01 +0000"
+    "lastModified": "Mon, 14 Dec 2026 01:03:37 +0000"
   },
   {
     "name": "uBlock filters – Unbreak",
@@ -33,7 +33,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Tue, 20 Oct 2026 05:31:41 +0000"
+    "lastModified": "Wed, 23 Dec 2026 07:45:02 +0000"
   },
   {
     "name": "uBlock filters – Quick fixes",
@@ -45,7 +45,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Tue, 20 Oct 2026 16:07:48 +0000"
+    "lastModified": "Wed, 23 Dec 2026 03:13:29 +0000"
   },
   {
     "name": "uBlock filters – Badware risks",
@@ -57,7 +57,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Tue, 20 Oct 2026 13:41:36 +0000"
+    "lastModified": "Mon, 21 Dec 2026 12:32:20 +0000"
   },
   {
     "name": "EasyPrivacy",
@@ -68,8 +68,8 @@
     "credit": "The EasyList authors",
     "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
     "licensePage": "https://easylist.to/pages/licence.html",
-    "version": "202610201610",
-    "lastModified": "20 Oct 2026 16:10 UTC"
+    "version": "202612232010",
+    "lastModified": "23 Dec 2026 20:10 UTC"
   },
   {
     "name": "uBlock filters – Privacy",
@@ -81,7 +81,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Sun, 18 Oct 2026 10:08:44 +0000"
+    "lastModified": "Wed, 23 Dec 2026 06:38:10 +0000"
   },
   {
     "name": "EasyList Cookie List",
@@ -93,7 +93,7 @@
     "license": "CC-BY-3.0",
     "licensePage": "http://creativecommons.org/licenses/by/3.0/",
     "version": "",
-    "lastModified": "2026-10-20 20:50 UTC"
+    "lastModified": "2026-12-23 03:00 UTC"
   },
   {
     "name": "uBlock filters – Cookie Notices",
@@ -105,7 +105,7 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Mon, 19 Oct 2026 15:53:51 +0000"
+    "lastModified": "Tue, 22 Dec 2026 04:31:07 +0000"
   },
   {
     "name": "uBlock filters – Other Annoyances",
@@ -117,18 +117,18 @@
     "license": "GPL-3.0",
     "licensePage": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
     "version": "",
-    "lastModified": "Mon, 19 Oct 2026 14:52:55 +0000"
+    "lastModified": "Sun, 20 Dec 2026 20:45:58 +0000"
   },
   {
     "name": "AdGuard URL Tracking filter",
     "file": "adguard-params.txt",
     "group": "links",
-    "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_17_TrackParam/filter.txt",
+    "url": "https://filters.adtidy.org/extension/ublock/filters/17.txt",
     "homepage": "https://github.com/AdguardTeam/AdGuardFilters",
     "credit": "AdGuard",
     "license": "GPL-3.0",
     "licensePage": "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE",
-    "version": "",
-    "lastModified": "October 2026"
+    "version": "2.0.14.92",
+    "lastModified": "2026-12-17T11:07:34+00:00"
   }
 ]
