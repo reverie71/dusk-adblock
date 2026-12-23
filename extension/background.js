@@ -31,9 +31,15 @@ chrome.runtime.onStartup.addListener(() => enqueue(start));
 chrome.runtime.onMessage.addListener((change, sender, answer) => {
   if (sender.url !== chrome.runtime.getURL('popup/popup.html')) return;
   enqueue(async () => {
-    const settings = changeSettings(await readSettings(), change);
-    await applyAll(settings);
-    await chrome.storage.local.set(settings);
+    const before = await readSettings();
+    const settings = changeSettings(before, change);
+    try {
+      await applyAll(settings);
+      await chrome.storage.local.set(settings);
+    } catch (error) {
+      await applyAll(before).catch(() => {}); // a change that half worked is undone, so the menu shows what is really on
+      throw error;
+    }
     return settings;
   }).then((settings) => answer({ settings }), () => answer({ failed: true }));
   return true; // the answer comes later
