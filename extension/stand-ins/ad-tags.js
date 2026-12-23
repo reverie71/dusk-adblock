@@ -38,11 +38,16 @@
   // adsbygoogle: pages push ad boxes onto a list.
   window.adsbygoogle = { loaded: true, length: 0, push() {} };
 
-  // apstag: pages ask for bids and wait for the answer. The answer is "none".
+  // apstag: pages ask for bids and wait for the answer. The answer is "none". Until the real script is there, pages keep their
+  // questions in apstag._Q, as pairs of a letter and the arguments.
+  const questions = window.apstag?._Q;
   window.apstag = {
     init: (settings, done) => run(done),
     fetchBids: (settings, done) => setTimeout(() => done?.([], false), 0),
     setDisplayBids() {},
     targetingKeys: () => [],
   };
+  if (Array.isArray(questions)) {
+    for (const [letter, fields] of questions) run(() => ({ i: window.apstag.init, f: window.apstag.fetchBids })[letter]?.(...fields));
+  }
 })();

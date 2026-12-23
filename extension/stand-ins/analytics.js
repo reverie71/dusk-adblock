@@ -21,6 +21,9 @@
     layer.push.isStandIn = true;
   }
 
+  // Some pages stay blank until Tag Manager says it is there, or four seconds have passed.
+  try { layer.hide?.end?.(); } catch { /* same */ }
+
   // analytics.js: pages call ga('send', ...), or ga(function) to run something once it is ready.
   const name = typeof window.GoogleAnalyticsObject === 'string' ? window.GoogleAnalyticsObject : 'ga';
   if (window[name]?.isStandIn) return;

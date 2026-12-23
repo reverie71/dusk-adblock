@@ -11,7 +11,7 @@
     '.cmplz-deny', // Complianz
     '.cky-btn-reject', // CookieYes
     '.iubenda-cs-reject-btn', // iubenda
-    '.cm-btn-decline', // Klaro
+    '.cn-decline', // Klaro
     '#hs-eu-decline-button', // HubSpot
     '#cn-refuse-cookie', // Cookie Notice for WordPress
     '#truste-consent-required', // TrustArc
@@ -24,11 +24,14 @@
   const NO = new RegExp(`^(${[
     'reject( all)?( cookies| optional cookies| non-essential cookies)?', 'decline( all)?( cookies| optional cookies)?', 'deny( all)?', 'refuse( all)?',
     '((use|accept|allow) )?only (strictly )?(necessary|essential|required)( cookies)?', '(use|accept|allow) (necessary|essential|required)( cookies)?( only)?',
-    '(strictly )?(necessary|essential|required)( cookies)? only', 'continue without accepting',
+    '(strictly )?(necessary|essential|required)( cookies)? only', 'continue without accepting', 'disagree( to all)?', '(i )?do not (consent|agree|accept)',
     '(alle )?ablehnen', 'alles ablehnen', 'nur (notwendige|erforderliche)( cookies)?',
     'tout refuser', 'refuser( tout)?', 'continuer sans accepter',
     'rechazar( todo| todas)?', 'rifiuta( tutto| tutti)?', 'rejeitar( tudo| todos)?', '(alles )?weigeren', 'alles afwijzen', 'odrzuć( wszystkie)?',
   ].join('|')})$`, 'i');
+
+  // A longer text is not a banner but a whole page or app, where "decline" can be about anything.
+  const MAX_BANNER_TEXT = 4000;
 
   const LOOK_FOR_MS = 15000;
   const LOOK_EVERY_MS = 400;
@@ -51,7 +54,9 @@
     ].find(isVisible);
     if (known) return known;
     for (const banner of document.querySelectorAll(BANNER)) {
-      if (!isVisible(banner) || !floats(banner) || !/cookie/i.test(banner.innerText)) continue;
+      if (!isVisible(banner) || !floats(banner)) continue;
+      const text = banner.innerText;
+      if (text.length > MAX_BANNER_TEXT || !/cookie/i.test(text)) continue;
       const buttons = banner.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"], a');
       const button = [...buttons].find((b) => NO.test(words(b)) && isVisible(b));
       if (button) return button;
@@ -61,7 +66,7 @@
 
   // Not inside a paused site, also when this is a frame from somewhere else.
   const { paused = [] } = await chrome.storage.local.get('paused');
-  const above = [...location.ancestorOrigins].map((origin) => new URL(origin).hostname);
+  const above = [...location.ancestorOrigins].filter((origin) => URL.canParse(origin)).map((origin) => new URL(origin).hostname); // some are just "null"
   if (above.some((host) => paused.some((site) => host === site || host.endsWith(`.${site}`)))) return;
 
   // Some sites reload after the click and then show the banner again. Three clicks in half a minute is enough.

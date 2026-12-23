@@ -23,6 +23,12 @@ before(async () => {
       'known.example/': banner('<button>Accept all</button><button id="onetrust-reject-all-handler">Nope</button>'),
       'words.example/': banner('<button>Accept all</button><button>Only necessary cookies</button>'),
       'german.example/': banner('<button>Alle akzeptieren</button><button>Alle ablehnen</button>'),
+      'klaro.example/': banner('<button>Accept all</button><button class="cm-btn cm-btn-danger cn-decline">Nope</button>'),
+      'disagree.example/': banner('<button>AGREE</button><button>DISAGREE</button>'),
+      'sandbox.example/': '<iframe sandbox="allow-scripts" srcdoc="&lt;iframe src=&quot;https://inner.example/&quot;&gt;&lt;/iframe&gt;"></iframe>',
+      'inner.example/': '<div class="cookie-bar" style="position:fixed">We use cookies. <button onclick="fetch(`/said-no`)">Reject all</button></div>',
+      'app.example/': `<div class="cookie-choice-made" style="position:fixed">Our cookie rules. ${'Long text of an app. '.repeat(300)}
+        <button onclick="document.title = 'clicked'">Decline</button></div>`,
       'accept-only.example/': banner('<button>Accept all</button><button>Settings</button>'),
       'other-box.example/': '<div role="dialog" style="position:fixed">Do you consent to deleting this photo? <button onclick="document.title=\'clicked\'">Decline</button></div>',
       'tags.example/': `<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
@@ -31,7 +37,10 @@ before(async () => {
         <script async src="https://c.amazon-adsystem.com/aax2/apstag.js"></script>
         <script>
           window.results = [];
-          window.dataLayer = []; function gtag() { dataLayer.push(arguments); }
+          window.apstag = { _Q: [], init() { this._Q.push(['i', arguments]); }, fetchBids() { this._Q.push(['f', arguments]); } };
+          apstag.init({ pubID: '1' });
+          apstag.fetchBids({ slots: [] }, (bids) => results.push('apstag early ' + bids.length));
+          window.dataLayer = []; dataLayer.hide = { end: () => results.push('page shown') }; function gtag() { dataLayer.push(arguments); }
           gtag('event', 'click', { event_callback: () => results.push('gtag early') });
           window.ga = function () { (ga.q = ga.q || []).push(arguments); };
           ga('send', 'event', { hitCallback: () => results.push('ga early') });
@@ -45,7 +54,7 @@ before(async () => {
           addEventListener('load', () => {
             gtag('event', 'click', { event_callback: () => results.push('gtag late') });
             ga('send', 'event', { hitCallback: () => results.push('ga late') });
-            apstag.fetchBids({ slots: [] }, (bids) => results.push('apstag ' + bids.length));
+            apstag.fetchBids({ slots: [] }, (bids) => results.push('apstag late ' + bids.length));
           });
         </script>`,
     },
@@ -184,8 +193,13 @@ test('cookie banners: the "no" button is clicked, and only that one', async () =
   assert.equal(await titleAfter('known.example'), 'Nope');
   assert.equal(await titleAfter('words.example'), 'Only necessary cookies');
   assert.equal(await titleAfter('german.example'), 'Alle ablehnen');
+  assert.equal(await titleAfter('klaro.example'), 'Nope');
+  assert.equal(await titleAfter('disagree.example'), 'DISAGREE');
+  assert.equal(await titleAfter('app.example'), '');
   assert.equal(await titleAfter('accept-only.example'), '');
   assert.equal(await titleAfter('other-box.example'), '');
+  await titleAfter('sandbox.example');
+  assert.ok(chrome.arrived('https://inner.example/said-no'), 'also in a frame whose parent has no address of its own');
   await flip('https://news.example/', '[data-key=cookies]');
   assert.equal(await titleAfter('known.example'), '');
   await flip('https://news.example/', '[data-key=cookies]');
@@ -195,7 +209,7 @@ test('pages that wait for ad and analytics scripts keep working', async () => {
   chrome.requests.length = 0;
   const tab = await chrome.openTab('https://tags.example/');
   await sleep(500);
-  assert.deepEqual((await tab.run('() => results')).sort(), ['apstag 0', 'ga early', 'ga late', 'googletag 0', 'gtag early', 'gtag late']);
+  assert.deepEqual((await tab.run('() => results')).sort(), ['apstag early 0', 'apstag late 0', 'ga early', 'ga late', 'googletag 0', 'gtag early', 'gtag late', 'page shown']);
   assert.deepEqual(chrome.requests.map(({ url }) => url).filter((url) => /googletagmanager|google-analytics|doubleclick|amazon/.test(url)), []);
   await tab.close();
 });
