@@ -1,27 +1,28 @@
 # Dusk Adblock
 
-A small ad and tracker blocker for Chrome. It has no account, no server and no dependencies. The extension is about 600 lines of code, plus the block lists.
+An ad and tracker blocker for Chrome. It has no account, no server and no dependencies. The code is about 2,300 lines, written for this project. What to block comes from public filter lists, see [Credits](#credits-and-license).
 
 This is an early version (0.1.0). It is not in the Chrome Web Store.
 
-## What it blocks
+## What it does
 
-- **Ads and trackers.** Requests on the EasyList and EasyPrivacy lists are stopped before they leave the browser. The empty boxes that are left behind are hidden.
-- **Cookie banners.** It clicks the "reject" button, or the one for only the necessary cookies. It never clicks "accept all". A banner without a reject button stays, and you answer it yourself.
+- **Ads and trackers.** Requests on the lists are stopped before they leave the browser, and the empty boxes that are left behind are hidden. Some sites stop working when an ad script is missing or notice that it is. They get a harmless stand-in for the script, or a small fix to the page.
+- **YouTube ads.** It asks YouTube for the video without ads, takes ad data out of the answers, and mutes and skips an ad that still starts. Ads between search results and suggested videos are taken out too.
+- **Cookie banners.** It clicks "reject" when there is such a button. When there is only "accept" and "settings", it opens the settings, switches off everything optional and saves that. A notice without any choice is put away without an answer. Other pop-ups inside pages, such as "get our app", are hidden.
 - **Tracking links.** Parameters such as `utm_source` and `fbclid` are removed from page addresses. Links that go through a tracking page first, such as `l.facebook.com`, go straight to the real address. Sites are told not to sell or share your data, with the Global Privacy Control and Do Not Track headers. Pings and error reports that a page sends to another site are stopped.
-- **YouTube ads.** Ad data is removed from what the player receives, and an ad that still starts is muted and skipped.
+- **Scam sites.** Before a site on the list of scam sites opens, you get a warning. You can still go on.
 
-Some pages stop working when an ad or analytics script is missing. For eight common scripts the page gets a stand-in that does nothing.
+The number on the toolbar button is how many requests were blocked on the page. Click the button to switch blocking off for one site, or to switch one of the parts off everywhere.
 
-## What it does not do
+## What you should know
 
-- **YouTube is not finished.** YouTube can put an ad inside the video stream. Those ads are not removed, and you may have to wait until they are over. The YouTube part is tested on a made-up page only, not on the real site.
-- It does not get past pages that refuse to open for people with an ad blocker. Switch it off for that site.
-- It does not close pop-up windows, and it does not warn about scam sites.
-- It leaves out filters that Chrome's rules cannot express, and filters that are only for pop-up windows or whole pages. `npm run build` prints how many and why.
+- **Sometimes a cookie banner is accepted.** Our own script never clicks "accept", but the filter lists do on some sites, mostly where the only other choice is to pay. The trackers behind it are blocked either way.
+- **YouTube changes often**, so this part can stop working from one day to the next. In December 2026 it was tested on the real site, in a browser that was not signed in: videos started without an ad, as fast as before. Live videos and Shorts were tested on a made-up page only.
+- Filters that Chrome's rules cannot express are left out. `npm run build` prints how many and why. Filters for pop-up windows are among them.
 - Some of the pages that links go through first, such as Facebook's, can warn you about a harmful site. Going straight to the real address skips that warning.
 - On a site where you switched blocking off, ads in a YouTube video inside that page are still skipped. The "YouTube ads" switch turns that off.
 - The lists only change when you update them, see below.
+- When a site does not work, switch blocking off for that site first. Two blockers at once get in each other's way, so switch off others.
 
 ## Install
 
@@ -31,18 +32,15 @@ You need Chrome 123 or newer.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder.
 
-Switch off other ad blockers, because two at once can get in each other's way.
-
-Click the toolbar button to switch blocking off for one site, or to switch one of the four parts off everywhere.
-
 ## Permissions
 
 | Permission | Why |
 | --- | --- |
-| Read and change data on all websites | Hide ad boxes, answer cookie banners and clean links on any site |
+| Read and change data on all websites | Hide boxes, fix pages, answer cookie banners and clean links on any site |
 | `declarativeNetRequest` | Give Chrome the blocking rules. Chrome applies them itself |
-| `scripting` | Add the stylesheet that hides ad boxes, and the YouTube and cookie banner scripts |
-| `webNavigation` | Know when a page starts to load and on which site, to pick the boxes to hide. This is not stored |
+| `scripting` | Add the styles and scripts that do the work inside pages |
+| `webNavigation` | Know when a page starts to load and on which site, to pick what it needs. This is not stored |
+| `webRequest` | Count what was blocked, for the number on the button, and notice that a scam site was stopped. It only looks, and stores nothing |
 | `storage` | Remember your settings |
 
 ## Privacy
@@ -55,26 +53,32 @@ You need Node 22 or newer. There is nothing to install.
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Turns the files in `lists` into the files in `extension/rules`, `extension/hide` and `extension/links` |
-| `npm run update-lists` | Downloads fresh copies of EasyList and EasyPrivacy. Run the build after it |
+| `npm run build` | Turns the files in `lists` into the files in `extension/rules`, `hide`, `fixes`, `links` and `scam` |
+| `npm run update-lists` | Downloads fresh copies of the lists |
+| `npm run check-regexes` | Asks Chrome which regular expressions are too big for it, leaves those out, and builds. Run it after an update |
 | `npm test` | Tests everything in the installed Chrome, without a window and with an empty profile. Websites are played by a small server on your computer. Needs `openssl`. If Chrome is somewhere unusual, put its path in `CHROME` |
 
 After a change, click the reload button on the extension's card in `chrome://extensions`.
 
 Where to find things:
 
-- `lists/own.txt`, `stand-ins.txt`, `link-params.txt` and `link-wrappers.txt` are our own short lists. Start here to add something.
-- `tools` holds the build and the list update.
+- `lists/own.txt`, `stand-ins.txt`, `link-params.txt`, `link-params-keep.txt`, `link-wrappers.txt` and `no-cookies.txt` are our own short lists. Start here to add something.
+- `tools` holds the build. `tools/page-fixes.js` has the fixes that run inside pages. The build puts it in `extension/fixes`, together with the sites that need them.
 - `extension/background.js` and `extension/lib` apply the settings.
-- `extension/youtube` and `extension/cookies` are the two scripts that run inside pages.
+- `extension/youtube`, `extension/cookies` and `extension/hide/advanced.js` run inside pages.
+- `extension/stand-ins` has the harmless copies of ad and tracker scripts.
 
 ## Credits and license
 
-The blocking is only as good as its lists. Both are made by [the EasyList authors](https://easylist.to/):
+The blocking is only as good as its lists, and other people make those:
 
-- EasyList, version 202610201610
-- EasyPrivacy, version 202610201610
+| Lists | Made by | License |
+| --- | --- | --- |
+| EasyList, EasyPrivacy | [The EasyList authors](https://easylist.to/) | [GPL 3 or later, or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) |
+| EasyList Cookie List | [The EasyList authors](https://easylist.to/) | [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/) |
+| uBlock filters: main list, Unbreak, Quick fixes, Badware risks, Privacy, Cookie Notices, Other Annoyances | [The uBlock Origin contributors](https://github.com/uBlockOrigin/uAssets) | [GPL 3](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) |
+| URL Tracking filter | [AdGuard](https://github.com/AdguardTeam/AdGuardFilters) | [GPL 3](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) |
 
-They are licensed under the GPL, version 3 or later, or Creative Commons BY-SA 3.0 or later, [as you choose](https://easylist.to/pages/licence.html). Addresses and dates are in `lists/sources.json`.
+Addresses and dates are in `lists/sources.json`. This project is not connected to any of them. It understands the filter syntax that they use, but has none of their code.
 
-All other code was written for this project. The whole project is under the GNU General Public License, version 3 or later, see [LICENSE](LICENSE).
+The whole project is under the GNU General Public License, version 3 or later, see [LICENSE](LICENSE).

@@ -27,9 +27,17 @@ export async function applyScripts(settings) {
     });
   }
   scripts.push(...await fixScripts(settings));
-  await chrome.scripting.unregisterContentScripts();
-  if (scripts.length) await chrome.scripting.registerContentScripts(scripts);
+
+  // Registering all of them takes Chrome most of a second, so only what changed is done again.
+  const old = new Map((await chrome.scripting.getRegisteredContentScripts()).map((script) => [script.id, describe(script)]));
+  const wanted = new Map(scripts.map((script) => [script.id, describe(script)]));
+  const gone = [...old.keys()].filter((id) => old.get(id) !== wanted.get(id));
+  const added = scripts.filter(({ id }) => old.get(id) !== wanted.get(id));
+  if (gone.length) await chrome.scripting.unregisterContentScripts({ ids: gone });
+  if (added.length) await chrome.scripting.registerContentScripts(added);
 }
+
+const describe = ({ js, matches, excludeMatches = [], world = 'ISOLATED', runAt, allFrames }) => JSON.stringify([js, [...matches].sort(), [...excludeMatches].sort(), world, runAt, allFrames]);
 
 // The page fixes, one script per table. Each runs only on the sites in its table.
 async function fixScripts(settings) {
