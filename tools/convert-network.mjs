@@ -74,6 +74,7 @@ export function toRule({ allow, pattern, options }) {
       if (sites.exclude.length) condition.excludedInitiatorDomains = sites.exclude;
     } else if (name === 'important') priority = PRIORITY.important;
     else if (name === 'redirect' && !allow) standInWanted = true;
+    else if (name === 'document' && not) continue; // a rule leaves whole pages alone unless it names them
     else if (name === 'document' && allow) { action = 'allowAllRequests'; priority = PRIORITY.allowSite; }
     else if (name === 'popup' && options.some((o) => TYPES[o.name])) continue; // the other types still apply
     else return { skip: `option "${name}"` };

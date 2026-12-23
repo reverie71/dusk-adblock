@@ -28,6 +28,10 @@ test('options become conditions', () => {
   });
 });
 
+test('a filter that names whole pages only to leave them out is kept', () => {
+  assert.deepEqual(convertOne('/track/*$~document,~subdocument').condition, { excludedResourceTypes: ['main_frame', 'sub_frame'], urlFilter: '/track/' });
+});
+
 test('exceptions win over blocks', () => {
   const [block, allow] = [convertOne('/ads.js'), convertOne('@@/ads.js$domain=a.com')];
   assert.equal(allow.action.type, 'allow');
@@ -39,6 +43,12 @@ test('filters Chrome cannot express are skipped, not widened', () => {
   const { rules, skipped } = convertNetwork(lines);
   assert.deepEqual(rules, []);
   assert.equal(Object.values(skipped).reduce((a, b) => a + b), lines.length);
+});
+
+test('the privacy signal is also sent on requests that a list exception lets through', () => {
+  const rules = JSON.parse(fs.readFileSync(path.join(EXTENSION, 'rules/links.json'), 'utf8'));
+  const signal = rules.find(({ action }) => action.type === 'modifyHeaders');
+  assert.ok(signal.priority > convertOne('@@||a.com^$document').priority);
 });
 
 test('comments and hiding filters are not network filters', () => {
@@ -55,8 +65,31 @@ test('hiding filters: every site, one site, exceptions', () => {
   assert.deepEqual(selectorsFor('bait.com', table), { generic: false, selectors: [] });
 });
 
+test('sites where nothing, or no every-site selector, is hidden: all the ways a list can write it', () => {
+  const { table, counts } = convertHiding([
+    '##.ad', 'part.com##.box', '@@$generichide,domain=one.com|two.com', '@@||www.search.*/find?$generichide', '@@://localhost:$generichide',
+    '@@://192.168.$generichide', '@@||part.com^$elemhide', '@@/anywhere/$generichide',
+  ]);
+  for (const host of ['one.com', 'www.two.com', 'www.search.com', 'www.search.co.uk', 'localhost', '192.168.1.5', 'part.com']) {
+    assert.deepEqual(selectorsFor(host, table), { generic: false, selectors: [] }, host);
+  }
+  for (const host of ['three.com', 'maps.search.com', '192.169.1.5']) assert.equal(selectorsFor(host, table).generic, true, host);
+  assert.equal(counts.skipped, 1);
+});
+
+test('an exception for a part of a site', () => {
+  const { table } = convertHiding(['site.com##.box', 'mail.site.com#@#.box']);
+  assert.deepEqual(selectorsFor('www.site.com', table).selectors, ['.box']);
+  assert.deepEqual(selectorsFor('mail.site.com', table).selectors, []);
+  assert.deepEqual(selectorsFor('new.mail.site.com', table).selectors, []);
+});
+
 test('host names a page is looked up under', () => {
-  assert.deepEqual(namesOf('www.example.co.uk'), ['www.example.co.uk', 'example.co.uk', 'example.*', 'co.uk', 'co.*']);
+  for (const name of ['www.example.co.uk', 'example.co.uk', 'www.example.*', 'example.*']) assert.ok(namesOf('www.example.co.uk').includes(name), name);
+  for (const name of ['www.google.*', 'google.*']) assert.ok(namesOf('www.google.com').includes(name), name);
+  assert.ok(!namesOf('news.example.com').includes('news.*'), 'example.com is not an ending');
+  assert.deepEqual(namesOf('localhost'), ['localhost']);
+  assert.ok(namesOf('192.168.1.5').includes('192.168.*'));
 });
 
 test('the files in the extension folder match the lists', () => {
