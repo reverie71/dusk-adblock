@@ -26,7 +26,7 @@ before(async () => {
       'klaro.example/': banner('<button>Accept all</button><button class="cm-btn cm-btn-danger cn-decline">Nope</button>'),
       'disagree.example/': banner('<button>AGREE</button><button>DISAGREE</button>'),
       'sandbox.example/': '<iframe sandbox="allow-scripts" srcdoc="&lt;iframe src=&quot;https://inner.example/&quot;&gt;&lt;/iframe&gt;"></iframe>',
-      'inner.example/': '<div class="cookie-bar" style="position:fixed">We use cookies. <button onclick="fetch(`/said-no`)">Reject all</button></div>',
+      'inner.example/': '<div class="our-cookie-words" style="position:fixed">We use cookies. <button onclick="fetch(`/said-no`)">Reject all</button></div>',
       'app.example/': `<div class="cookie-choice-made" style="position:fixed">Our cookie rules. ${'Long text of an app. '.repeat(300)}
         <button onclick="document.title = 'clicked'">Decline</button></div>`,
       'accept-only.example/': banner('<button>Accept all</button><button>Settings</button>'),
@@ -147,7 +147,7 @@ test('the "block on this site" switch: off for one site only, also inside its fr
 test('the "YouTube ads" switch, and that settings are saved', async () => {
   await flip('https://news.example/', '[data-key=youtube]');
   assert.equal((await chrome.worker.run('() => chrome.storage.local.get()')).youtube, false);
-  assert.deepEqual(await chrome.worker.run('async () => (await chrome.scripting.getRegisteredContentScripts()).map(({ id }) => id)'), ['cookies']);
+  assert.deepEqual(await chrome.worker.run('async () => (await chrome.scripting.getRegisteredContentScripts()).map(({ id }) => id).filter((id) => !id.startsWith("fixes/"))'), ['cookies']);
   await flip('https://news.example/', '[data-key=youtube]');
 });
 

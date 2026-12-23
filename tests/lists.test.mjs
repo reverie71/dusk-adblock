@@ -8,10 +8,16 @@ import { build } from '../tools/build.mjs';
 import { convertHiding } from '../tools/convert-hiding.mjs';
 import { convertNetwork } from '../tools/convert-network.mjs';
 import { updateLists } from '../tools/update-lists.mjs';
-import { namesOf, selectorsFor } from '../extension/lib/hide.js';
+import { convertFixes, splitArguments, toFix } from '../tools/convert-fixes.mjs';
+import { holds, readList as readFilterList } from '../tools/read-list.mjs';
+import { linkRules } from '../tools/link-rules.mjs';
+import { toSteps } from '../tools/steps.mjs';
+import { namesOf, hidingFor } from '../extension/lib/hide.js';
 
 const EXTENSION = path.join(import.meta.dirname, '../extension');
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'adblock-lists-'));
+// Only the parts about plain hiding.
+const selectorsFor = (host, table) => { const { generic, selectors } = hidingFor(host, table); return { generic, selectors }; };
 const convertOne = (line) => convertNetwork([line]).rules[0];
 
 test('a whole-host filter becomes a list of hosts', () => {
@@ -39,7 +45,7 @@ test('exceptions win over blocks', () => {
 });
 
 test('filters Chrome cannot express are skipped, not widened', () => {
-  const lines = ['||a.com^$popup', '||a.com^$document', '/ad[0-9]+/$script', '||a.com^$domain=b.*', '||a.com^$domain=b.com|~c.*', '$script', '||a.com^$csp=x'];
+  const lines = ['||a.com^$popup', '||a.com/x$document', '/ad(?!min)/$script', '||a.com^$domain=b.*', '||a.com^$domain=b.com|~c.*', '$script', '||a.com^$csp=x'];
   const { rules, skipped } = convertNetwork(lines);
   assert.deepEqual(rules, []);
   assert.equal(Object.values(skipped).reduce((a, b) => a + b), lines.length);
@@ -95,9 +101,67 @@ test('host names a page is looked up under', () => {
 test('the files in the extension folder match the lists', () => {
   const out = temporary();
   build({ out, log() {} });
-  for (const file of ['rules/ads.json', 'rules/trackers.json', 'rules/stand-ins.json', 'rules/links.json', 'links/wrappers.json', 'hide/generic.css', 'hide/sites.json']) {
+  const files = fs.readdirSync(out, { recursive: true }).filter((file) => fs.statSync(path.join(out, file)).isFile());
+  assert.ok(files.length > 25);
+  for (const file of files) {
     assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(EXTENSION, file))), `${file} is old: run npm run build`);
   }
+});
+
+test('parts of a list that are for other blockers are left out', () => {
+  assert.ok(holds('env_mv3 && !(env_firefox || adguard)'));
+  assert.ok(!holds('!env_chromium || env_firefox'));
+  assert.ok(holds('env_firefox || env_chromium && !env_mobile'));
+  const folder = temporary();
+  fs.writeFileSync(path.join(folder, 'more.txt'), 'inside\n');
+  fs.writeFileSync(path.join(folder, 'list.txt'), 'a\n!#if env_firefox\nb\n!#if env_chromium\nc\n!#endif\n!#else\nd\n!#endif\n!#include more.txt\n!#include list.txt\ne\n');
+  assert.deepEqual(readFilterList(path.join(folder, 'list.txt')).filter(Boolean), ['a', 'd', 'inside', 'e']);
+});
+
+test('more options: short names, methods, everything but, regular expressions, one filter that cancels another', () => {
+  assert.deepEqual(convertOne('/x.js$3p,xhr,from=a.com,to=b.com|~c.b.com,method=post').condition, {
+    domainType: 'thirdParty', initiatorDomains: ['a.com'], requestDomains: ['b.com'], excludedRequestDomains: ['c.b.com'], requestMethods: ['post'], resourceTypes: ['xmlhttprequest'], urlFilter: '/x.js',
+  });
+  assert.equal(convertOne('/x.js$1p').condition.domainType, 'firstParty');
+  assert.deepEqual(convertOne('*$script,domain=a.com,denyallow=b.com').condition, { initiatorDomains: ['a.com'], excludedRequestDomains: ['b.com'], resourceTypes: ['script'] });
+  assert.equal(convertOne('/ad[0-9]+\\.js$/$script').condition.regexFilter, 'ad[0-9]+\\.js$');
+  assert.deepEqual(convertNetwork(['||a.com^$script,3p', '||a.com^$3p,script,badfilter']).rules, []);
+});
+
+test('scam sites, stand-ins, parameters and hidden links are collected', () => {
+  const standIns = { noopjs: { file: 'empty.js', types: ['script'] } };
+  const { rules, sites, params, wrappers } = convertNetwork([
+    '||bad.example^$document', '||a.com/x.js$redirect=noopjs:10', '||a.com/y.js$redirect=unknown', '$removeparam=utm_x', '||b.com^$removeparam=ref',
+    '$removeparam=pf,domain=c.com|d.com', '$removeparam=/^x/', '||go.example/?$urlskip=?url',
+  ], standIns);
+  assert.deepEqual(sites, ['bad.example']);
+  assert.deepEqual(rules.map(({ action, condition }) => [action.redirect?.extensionPath ?? action.type, condition.resourceTypes]), [['/stand-ins/empty.js', ['script']], ['block', undefined]]);
+  assert.deepEqual(params, [{ param: 'utm_x', hosts: [] }, { param: 'ref', hosts: ['b.com'] }, { param: 'pf', hosts: ['c.com', 'd.com'] }]);
+  assert.deepEqual(wrappers, [{ urlFilter: '||go.example/?', param: 'url' }]);
+});
+
+test('link rules: a site also gets the names for every site, and names that are too common stay', () => {
+  const { rules } = linkRules({ params: [{ param: 'utm_x', hosts: [] }, { param: 'id', hosts: [] }, { param: 'ref', hosts: ['b.com'] }, { param: 'tag', hosts: ['m.b.com'] }], keep: ['id', 'site:pay.example'], noCookies: [] });
+  const removed = rules.filter(({ action }) => action.type === 'redirect').map(({ priority, condition, action }) => [priority, condition.requestDomains, action.redirect.transform.queryTransform.removeParams]);
+  assert.deepEqual(removed, [[1, undefined, ['utm_x']], [2, ['b.com'], ['utm_x', 'ref']], [3, ['m.b.com'], ['utm_x', 'ref', 'tag']]]);
+  assert.deepEqual(rules[0].condition.excludedRequestDomains, ['pay.example']);
+});
+
+test('page fixes: arguments, names and exceptions', () => {
+  assert.deepEqual(splitArguments(`set, a.b, '{"x":1,"y":2}', , one\\, two`), ['set', 'a.b', '{"x":1,"y":2}', '', 'one, two']);
+  assert.deepEqual(toFix('aopr, adblock'), ['stopOnRead', 'adblock']);
+  assert.deepEqual(toFix('trusted-click-element, a\\, b:is(c\\, d), , 500'), ['click', ['a', 'b:is(c, d)'], '', '500']);
+  assert.equal(toFix('no-such-fix, x'), null);
+  const { tables } = convertFixes(['a.com,b.com##+js(aopr, x)', 'b.com#@#+js(aopr, x)', 'm.a.com#@#+js(aopr, x)', 'c.com##+js(aopr, x)', 'c.com#@#+js()', 'd.*##+js(aopr, x)']);
+  assert.deepEqual(Object.assign({}, ...tables.map(({ sites }) => sites)), { 'a.com': [0] });
+  assert.deepEqual(Object.assign({}, ...tables.map(({ not }) => not)), { 'm.a.com': [0] });
+});
+
+test('advanced hiding becomes steps', () => {
+  assert.deepEqual(toSteps('div.post:has-text(Sponsored):upward(2) > a'), { steps: [['find', 'div.post'], ['text', 'Sponsored'], ['up', 2], ['child', 'a']] });
+  assert.deepEqual(toSteps('.x:not(:has-text(/a\\)b/)):remove()'), { steps: [['find', '.x'], ['not', [['text', '/a\\)b/']]]], action: 'remove' });
+  assert.deepEqual(toSteps('p:has(+ div:has-text(x)):style(color: red)'), { steps: [['find', 'p'], ['has', [['next', 'div'], ['text', 'x']]]], action: 'style', value: 'color: red' });
+  assert.equal(toSteps('.a, .b:has-text(x)'), null);
 });
 
 test('updating the lists replaces them only when every download is good', async () => {
@@ -124,7 +188,7 @@ test('updating the lists replaces them only when every download is good', async 
 });
 
 test('the extension uses only its own files', () => {
-  const files = fs.readdirSync(EXTENSION, { recursive: true }).filter((file) => /\.(js|html|css)$/.test(file) && !file.startsWith('hide'));
+  const files = fs.readdirSync(EXTENSION, { recursive: true }).filter((file) => /\.(js|html|css)$/.test(file) && !/^(hide.*\.css|fixes.tables)/.test(file));
   assert.ok(files.length > 10);
   for (const file of files) {
     const text = fs.readFileSync(path.join(EXTENSION, file), 'utf8');

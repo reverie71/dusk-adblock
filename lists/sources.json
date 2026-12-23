@@ -1,24 +1,13 @@
 [
-  {
-    "name": "EasyList",
-    "file": "easylist.txt",
-    "url": "https://easylist.to/easylist/easylist.txt",
-    "homepage": "https://easylist.to/",
-    "credit": "The EasyList authors",
-    "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
-    "licensePage": "https://easylist.to/pages/licence.html",
-    "version": "202610201610",
-    "lastModified": "20 Oct 2026 16:10 UTC"
-  },
-  {
-    "name": "EasyPrivacy",
-    "file": "easyprivacy.txt",
-    "url": "https://easylist.to/easylist/easyprivacy.txt",
-    "homepage": "https://easylist.to/",
-    "credit": "The EasyList authors",
-    "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
-    "licensePage": "https://easylist.to/pages/licence.html",
-    "version": "202610201610",
-    "lastModified": "20 Oct 2026 16:10 UTC"
-  }
+  { "name": "EasyList", "file": "easylist.txt", "group": "ads", "url": "https://easylist.to/easylist/easylist.txt" },
+  { "name": "uBlock filters", "file": "ublock-filters.txt", "group": "ads", "url": "" },
+  { "name": "uBlock filters – Unbreak", "file": "ublock-unbreak.txt", "group": "ads", "url": "" },
+  { "name": "uBlock filters – Quick fixes", "file": "ublock-quick-fixes.txt", "group": "ads", "url": "" },
+  { "name": "uBlock filters – Badware risks", "file": "ublock-badware.txt", "group": "ads", "url": "" },
+  { "name": "EasyPrivacy", "file": "easyprivacy.txt", "group": "trackers", "url": "https://easylist.to/easylist/easyprivacy.txt" },
+  { "name": "uBlock filters – Privacy", "file": "ublock-privacy.txt", "group": "trackers", "url": "" },
+  { "name": "EasyList Cookie List", "file": "easylist-cookie.txt", "group": "cookies", "url": "" },
+  { "name": "uBlock filters – Cookie Notices", "file": "ublock-cookies.txt", "group": "cookies", "url": "" },
+  { "name": "uBlock filters – Other Annoyances", "file": "ublock-annoyances.txt", "group": "cookies", "url": "" },
+  { "name": "AdGuard URL Tracking filter", "file": "adguard-params.txt", "group": "links", "url": "" }
 ]

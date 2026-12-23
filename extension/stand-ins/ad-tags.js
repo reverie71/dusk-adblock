@@ -38,6 +38,9 @@
   // adsbygoogle: pages push ad boxes onto a list.
   window.adsbygoogle = { loaded: true, length: 0, push() {} };
 
+  // amznads: Amazon's older script.
+  window.amznads ??= chain({ getAdsCallback: (id, done) => run(done), getAdsAsync: (id, sizes, done) => run(done), getTokens: () => [] });
+
   // apstag: pages ask for bids and wait for the answer. The answer is "none". Until the real script is there, pages keep their
   // questions in apstag._Q, as pairs of a letter and the arguments.
   const questions = window.apstag?._Q;

@@ -3,7 +3,7 @@ import { belongsTo, hostOf } from './sites.js';
 
 export const DEFAULTS = {
   ads: true, // ads and trackers
-  cookies: true, // cookie banners
+  cookies: true, // cookie banners and other pop-ups inside pages
   links: true, // tracking links and privacy signals
   youtube: true, // YouTube ads
   paused: [], // sites where nothing is blocked

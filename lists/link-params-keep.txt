@@ -1,0 +1,46 @@
+! Names that pages use for all kinds of things. When a list says to remove one of these on every site, it is not done.
+! One name per line. A line with site: in front is a site whose links are never changed.
+s
+t
+u
+v
+p
+q
+k
+r
+l
+e
+x
+n
+d
+m
+a
+b
+c
+id
+sa
+sid
+cid
+ref
+src
+tag
+from
+mode
+page
+type
+source
+!
+! Marketo's unsubscribe pages need this one.
+mkt_tok
+!
+! Signing in and paying
+site:paypal.com
+site:paypalobjects.com
+site:stripe.com
+site:accounts.google.com
+site:accounts.youtube.com
+site:login.microsoftonline.com
+site:login.live.com
+site:appleid.apple.com
+site:okta.com
+site:auth0.com

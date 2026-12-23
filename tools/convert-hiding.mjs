@@ -6,17 +6,23 @@
 //   example.com#@#.ad-banner  do not hide on example.com
 //   @@||example.com^$generichide          none of the every-site selectors on example.com
 //   @@$generichide,domain=a.com|b.com     the same for a list of sites
+//   example.com##.wall:style(height: auto)        change how it looks instead of hiding it
+//   example.com##.post:has-text(Sponsored)        needs more than a stylesheet, see steps.mjs and extension/hide/advanced.js
 // $elemhide instead of $generichide means: hide nothing at all there.
 
 import { namesOf } from '../extension/lib/hide.js';
+import { needsSteps, toSteps } from './steps.mjs';
 
-const FILTER = /^([^#]*)(##|#@#|#\?#)(.+)$/;
+const FILTER = /^([^#\s]*)(##|#@#|#\?#|#@\?#)(.+)$/;
 const HOST = /^[a-z0-9.-]+(\.\*)?$/; // example.com, or example.* for every ending
 
-// Selectors that only blockers with their own selector engine understand, or a :has() inside a :has(). Chrome would reject them.
-const NOT_CSS = /:(has-text|contains|-abp-|matches-|min-text-length|upward|xpath|style|remove|watch-attr|others|properties)|:has\([^)]*:has\(|^\+js|[{}]/;
+// Not for us: page fixes (see convert-fixes.mjs), and a :has() inside a :has(), which Chrome rejects.
+const NOT_HIDING = /^\+js\(|^\^|:has\([^)]*:has\(|:-abp-properties\(/;
+const STYLE = /^(.+):style\(([^{}]+)\)$/;
 
 const SELECTORS_PER_BLOCK = 50; // one selector that Chrome rejects takes its whole block down, so blocks are small
+
+export const OFF_WORDS = { elemhide: ['elemhide', 'ehide'], generichide: ['generichide', 'ghide'] }; // the long name and the short one
 
 // Reads a line that switches hiding off. Returns { kind, hosts } or null. An exception for some pages of a site counts for the
 // whole site: showing an empty box is better than breaking a page.
@@ -24,9 +30,9 @@ function siteException(line) {
   if (!line.startsWith('@@')) return null;
   const dollar = line.lastIndexOf('$');
   const options = line.slice(dollar + 1).split(',');
-  const kind = ['elemhide', 'generichide'].find((name) => options.includes(name));
+  const kind = Object.keys(OFF_WORDS).find((name) => OFF_WORDS[name].some((word) => options.includes(word)));
   if (!kind) return null;
-  const list = options.find((option) => option.startsWith('domain='))?.slice(7).split('|');
+  const list = options.find((option) => /^(domain|from)=/.test(option))?.replace(/^\w+=/, '').split('|');
   const host = /^@@(?:\|\||:\/\/)([a-z0-9.*-]+)/.exec(line.slice(0, dollar))?.[1].replace(/\.$/, '.*'); // '://192.168.' is a start
   return { kind, hosts: list ?? (host ? [host] : []) };
 }
@@ -34,6 +40,8 @@ function siteException(line) {
 export function convertHiding(lines) {
   const everywhere = new Set();
   const sites = {}; // host -> selectors
+  const styles = {}; // host -> pieces of stylesheet
+  const advanced = {}; // host -> filters in steps
   const exceptions = new Map(); // selector -> hosts ('' means every site)
   const skipHosts = { generichide: new Set(), elemhide: new Set() };
   let skipped = 0;
@@ -50,13 +58,20 @@ export function convertHiding(lines) {
     if (!match) continue;
     const [, hostText, kind, selector] = match;
     const hosts = hostText.toLowerCase().split(',');
-    if (kind === '#@#') {
+    if (kind === '#@#' || kind === '#@?#') {
       if (!exceptions.has(selector)) exceptions.set(selector, new Set());
       for (const host of hosts) exceptions.get(selector).add(host);
       continue;
     }
-    if (NOT_CSS.test(selector) || hosts.some((host) => host && !HOST.test(host))) { skipped++; continue; }
-    if (!hostText) everywhere.add(selector);
+    if (selector.startsWith('+js(')) continue;
+    if (NOT_HIDING.test(selector) || hosts.some((host) => host && !HOST.test(host))) { skipped++; continue; }
+    const style = STYLE.exec(selector);
+    if (style && !needsSteps(style[1])) {
+      if (hostText) for (const host of hosts) (styles[host] ??= new Set()).add(selector); else skipped++;
+    } else if (needsSteps(selector)) {
+      if (hostText && toSteps(selector)) for (const host of hosts) (advanced[host] ??= new Set()).add(selector); else skipped++;
+    } else if (/[{}]/.test(selector)) skipped++;
+    else if (!hostText) everywhere.add(selector);
     else for (const host of hosts) (sites[host] ??= new Set()).add(selector);
   }
 
@@ -68,15 +83,18 @@ export function convertHiding(lines) {
     if (!except) plain.push(selector);
     else if (!except.has('')) careful.push([selector, [...except].sort()]);
   }
-  for (const [host, selectors] of Object.entries(sites)) {
-    sites[host] = [...selectors].filter((s) => !exceptions.get(s)?.has(host) && !exceptions.get(s)?.has(''));
-    if (!sites[host].length) delete sites[host];
+  for (const table of [sites, styles, advanced]) {
+    for (const [host, selectors] of Object.entries(table)) {
+      table[host] = [...selectors].filter((s) => !exceptions.get(s)?.has(host) && !exceptions.get(s)?.has(''));
+      if (!table[host].length) delete table[host];
+    }
   }
 
   // An exception on a part of a site: 'example.com##.ad' with 'news.example.com#@#.ad'.
   const except = {};
   for (const [selector, hosts] of exceptions) {
-    for (const host of hosts) if (host && namesOf(host).some((name) => sites[name]?.includes(selector))) (except[host] ??= []).push(selector);
+    const isUsed = (name) => [sites, styles, advanced].some((table) => table[name]?.includes(selector));
+    for (const host of hosts) if (host && namesOf(host).some(isUsed)) (except[host] ??= []).push(selector);
   }
 
   const blocks = [];
@@ -85,7 +103,12 @@ export function convertHiding(lines) {
   }
   return {
     css: blocks.join(''),
-    table: { sites, except, careful, noGeneric: [...skipHosts.generichide].sort(), noHiding: [...skipHosts.elemhide].sort() },
-    counts: { everywhere: plain.length, careful: careful.length, sites: Object.keys(sites).length, skipped },
+    table: { sites, styles, advanced: withSteps(advanced), except, careful, noGeneric: [...skipHosts.generichide].sort(), noHiding: [...skipHosts.elemhide].sort() },
+    counts: { everywhere: plain.length, careful: careful.length, sites: Object.keys(sites).length, styles: Object.keys(styles).length, advanced: Object.keys(advanced).length, skipped },
   };
+}
+
+// The selector stays in the table next to its steps, because exceptions name it.
+function withSteps(table) {
+  return Object.fromEntries(Object.entries(table).map(([host, selectors]) => [host, selectors.map((selector) => ({ selector, ...toSteps(selector) }))]));
 }

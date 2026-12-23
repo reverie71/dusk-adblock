@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { openChrome } from './chrome.mjs';
+import { REFUSED } from '../tools/check-regexes.mjs';
 import { readUrls } from './urls.mjs';
 
 let chrome;
@@ -20,7 +21,7 @@ const judge = (requests) => chrome.worker.run(`async (requests) => {
     const { matchedRules } = await chrome.declarativeNetRequest.testMatchOutcome(request);
     const found = matchedRules.map(({ rulesetId, ruleId }) => [rulesetId, actions[rulesetId + ruleId]]);
     results.push(found.some(([, action]) => action === 'block') ? 'blocked'
-      : found.some(([rules, action]) => rules === 'stand-ins' && action === 'redirect') ? 'stand-in' : 'allowed');
+      : found.some(([rules, action]) => rules !== 'links' && action === 'redirect') ? 'stand-in' : 'allowed');
   }
   return results;
 }`, requests);
@@ -49,18 +50,27 @@ test('all rule files are on, and fit in what Chrome promises every extension', a
 });
 
 test('every hiding selector is one Chrome understands', async () => {
-  const bad = await chrome.worker.run(`async () => {
-    const css = await (await fetch(chrome.runtime.getURL('hide/generic.css'))).text();
-    const table = await (await fetch(chrome.runtime.getURL('hide/sites.json'))).json();
-    return { css, selectors: [...Object.values(table.sites).flat(), ...table.careful.map(([selector]) => selector)] };
-  }`).then(async ({ css, selectors }) => {
-    const tab = await chrome.openTab('https://plain.example/');
-    return tab.run(`(css, selectors) => {
+  const tab = await chrome.openTab('https://plain.example/');
+  for (const group of ['ads', 'cookies']) {
+    const { css, selectors, styles } = await chrome.worker.run(`async (group) => {
+      const css = await (await fetch(chrome.runtime.getURL('hide/' + group + '.css'))).text();
+      const table = await (await fetch(chrome.runtime.getURL('hide/' + group + '.json'))).json();
+      return { css, selectors: [...Object.values(table.sites).flat(), ...table.careful.map(([selector]) => selector)], styles: Object.values(table.styles).flat() };
+    }`, group);
+    const bad = await tab.run(`(css, selectors, styles) => {
       const sheet = new CSSStyleSheet();
-      sheet.replaceSync(css);
-      const blocks = css.split('{ display: none !important; }').length - 1;
-      return { lostBlocks: blocks - sheet.cssRules.length, selectors: selectors.filter((s) => !CSS.supports('selector(' + s + ')')) };
-    }`, css, selectors);
-  });
-  assert.deepEqual(bad, { lostBlocks: 0, selectors: [] });
+      const wrong = (selector) => { sheet.replaceSync(selector + ' {}'); return !sheet.cssRules.length; };
+      const blocks = css.split('{ display: none !important; }').map((block) => block.trim()).filter(Boolean);
+      return {
+        everywhere: blocks.filter(wrong).flatMap((block) => block.split(',\\n').filter(wrong)),
+        sites: selectors.filter(wrong), styles: styles.filter((style) => wrong(style.replace(/:style\\(.*$/, ''))),
+      };
+    }`, css, selectors, styles);
+    assert.deepEqual(bad, { everywhere: [], sites: [], styles: [] }, group);
+  }
+  await tab.close();
+});
+
+test('every regular expression is one Chrome takes', async () => {
+  assert.deepEqual(await chrome.worker.run(REFUSED), []);
 });

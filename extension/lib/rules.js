@@ -1,6 +1,6 @@
 // Network rules: switches the built rule files on and off, and adds the rules that depend on the settings.
 
-const RULE_FILES = { ads: ['ads', 'trackers', 'stand-ins'], links: ['links'] };
+const RULE_FILES = { ads: ['ads', 'trackers', 'stand-ins', 'scam'], cookies: ['cookies'], links: ['links'] };
 const PAUSE_PRIORITY = 1000; // above everything in the rule files
 const WRAPPER_PRIORITY = 5;
 const WRAPPER_IDS_FROM = 100000;

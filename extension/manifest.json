@@ -2,22 +2,74 @@
   "manifest_version": 3,
   "name": "Dusk Adblock",
   "version": "0.1.0",
-  "description": "Blocks ads, trackers, cookie banners and tracking links. Works on your computer only: no account, no server.",
+  "description": "Blocks ads, trackers, cookie banners, tracking links and scam sites. Works on your computer only: no account, no server.",
   "minimum_chrome_version": "123",
-  "permissions": ["declarativeNetRequest", "scripting", "storage", "webNavigation"],
-  "host_permissions": ["<all_urls>"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "Dusk Adblock", "default_popup": "popup/popup.html" },
-  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": [
+    "declarativeNetRequest",
+    "scripting",
+    "storage",
+    "webNavigation",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Dusk Adblock",
+    "default_popup": "popup/popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "ads", "enabled": true, "path": "rules/ads.json" },
-      { "id": "trackers", "enabled": true, "path": "rules/trackers.json" },
-      { "id": "stand-ins", "enabled": true, "path": "rules/stand-ins.json" },
-      { "id": "links", "enabled": true, "path": "rules/links.json" }
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "trackers",
+        "enabled": true,
+        "path": "rules/trackers.json"
+      },
+      {
+        "id": "cookies",
+        "enabled": true,
+        "path": "rules/cookies.json"
+      },
+      {
+        "id": "stand-ins",
+        "enabled": true,
+        "path": "rules/stand-ins.json"
+      },
+      {
+        "id": "scam",
+        "enabled": true,
+        "path": "rules/scam.json"
+      },
+      {
+        "id": "links",
+        "enabled": true,
+        "path": "rules/links.json"
+      }
     ]
   },
   "web_accessible_resources": [
-    { "resources": ["stand-ins/*", "links/skip.html"], "matches": ["<all_urls>"] }
+    {
+      "resources": [
+        "stand-ins/*",
+        "links/skip.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
   ]
 }

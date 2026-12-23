@@ -1,43 +1,63 @@
-// Builds the files in extension/rules, extension/hide and extension/links from the lists folder.
+// Builds the files in extension/rules, hide, fixes, links and scam from the lists folder.
 // Run it with: npm run build
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { convertNetwork, PRIORITY } from './convert-network.mjs';
+import { convertFixes } from './convert-fixes.mjs';
 import { convertHiding } from './convert-hiding.mjs';
+import { convertNetwork, PRIORITY } from './convert-network.mjs';
+import { linkRules } from './link-rules.mjs';
+import { readList } from './read-list.mjs';
+import { STAND_IN_NAMES } from './stand-in-names.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const MAX_RULES = 30000; // Chrome promises every extension at least this many list rules
+const HOSTS_PER_RULE = 2000;
+
+// YouTube changes too fast for lists. Its own script (extension/youtube) and lists/own.txt take care of it, and two that work on the
+// same page get in each other's way. EasyList and EasyPrivacy only block and hide there, which is fine.
+const YOUTUBE = /youtube|youtu\.be|googlevideo|ytimg/i;
+const MAY_NAME_YOUTUBE = ['easylist.txt', 'easyprivacy.txt', 'own.txt'];
 
 export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 'extension'), log = console.log } = {}) {
-  const read = (name) => fs.readFileSync(path.join(lists, name), 'utf8').split(/\r?\n/).map((line) => line.trim());
+  const read = (name) => {
+    const lines = readList(path.join(lists, name));
+    return MAY_NAME_YOUTUBE.includes(name) ? lines : lines.filter((line) => !YOUTUBE.test(line));
+  };
   const entries = (name) => read(name).filter((line) => line && !line.startsWith('!'));
   const write = (name, content) => {
     const file = path.join(out, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
   };
+  const logSkipped = (skipped) => { for (const [reason, count] of Object.entries(skipped).sort((a, b) => b[1] - a[1])) log(`  skipped ${count}: ${reason}`); };
 
-  const easylist = read('easylist.txt');
-  const easyprivacy = read('easyprivacy.txt');
-  const own = read('own.txt');
+  const groups = { ads: read('own.txt'), trackers: [], cookies: [], links: [] };
+  for (const { file, group } of JSON.parse(fs.readFileSync(path.join(lists, 'sources.json'), 'utf8'))) groups[group].push(...read(file));
 
-  // Requests to block.
+  // Requests to block, and what the lists say about whole sites and links.
+  const tooBig = new Set(entries('regexes-too-big.txt'));
   let total = 0;
-  for (const [name, lines] of [['ads', [...easylist, ...own]], ['trackers', easyprivacy]]) {
-    const { rules, skipped } = convertNetwork(lines);
-    write(`rules/${name}.json`, rules);
-    total += rules.length;
-    const hosts = rules.reduce((sum, rule) => sum + (rule.condition.requestDomains?.length ?? 0), 0);
-    log(`rules/${name}.json: ${rules.length} rules that cover ${hosts} whole hosts`);
-    for (const [reason, count] of Object.entries(skipped).sort((a, b) => b[1] - a[1])) log(`  skipped ${count}: ${reason}`);
+  const sites = [];
+  const params = entries('link-params.txt').map((line) => { const [param, hosts] = line.split(/\s+/); return { param, hosts: hosts?.split(',') ?? [] }; });
+  const wrappers = entries('link-wrappers.txt').map((line) => { const [urlFilter, param] = line.split(/\s+/); return { urlFilter, param }; });
+  for (const [name, lines] of Object.entries(groups)) {
+    const found = convertNetwork(lines, STAND_IN_NAMES, tooBig);
+    sites.push(...found.sites);
+    params.push(...found.params);
+    wrappers.push(...found.wrappers);
+    if (name === 'links') { log(`links: ${found.params.length} parameters from the lists`); logSkipped(found.skipped); continue; }
+    write(`rules/${name}.json`, found.rules);
+    total += found.rules.length;
+    const hosts = found.rules.reduce((sum, rule) => sum + (rule.condition.requestDomains?.length ?? 0), 0);
+    log(`rules/${name}.json: ${found.rules.length} rules that cover ${hosts} whole hosts`);
+    logSkipped(found.skipped);
   }
 
-  // Scripts that get a harmless stand-in instead of a plain block.
+  // Scripts that always get a harmless stand-in instead of a plain block.
   const standIns = entries('stand-ins.txt').map((line, i) => {
     const [urlFilter, file] = line.split(/\s+/);
-    if (!fs.existsSync(path.join(ROOT, 'extension/stand-ins', file))) throw new Error(`stand-ins.txt: there is no ${file}`);
     return {
       id: i + 1,
       priority: PRIORITY.standIn,
@@ -45,52 +65,57 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
       condition: { urlFilter, resourceTypes: ['script'] },
     };
   });
+  for (const file of [...entries('stand-ins.txt').map((line) => line.split(/\s+/)[1]), ...Object.values(STAND_IN_NAMES).map((entry) => entry.file)]) {
+    if (!fs.existsSync(path.join(ROOT, 'extension/stand-ins', file))) throw new Error(`there is no stand-in ${file}`);
+  }
   write('rules/stand-ins.json', standIns);
   log(`rules/stand-ins.json: ${standIns.length} rules`);
 
+  // Scam sites. Only whole pages are stopped, and background.js shows a warning in their place.
+  const scam = [...new Set(sites)].sort();
+  const scamRules = [];
+  for (let i = 0; i < scam.length; i += HOSTS_PER_RULE) {
+    scamRules.push({ id: scamRules.length + 1, priority: PRIORITY.block, action: { type: 'block' }, condition: { requestDomains: scam.slice(i, i + HOSTS_PER_RULE), resourceTypes: ['main_frame'] } });
+  }
+  write('rules/scam.json', scamRules);
+  write('scam/sites.json', scam);
+  log(`rules/scam.json: ${scam.length} sites`);
+
   // Link cleaning and privacy signals.
-  const names = entries('link-params.txt');
-  const links = linkRules(names);
-  write('rules/links.json', links);
-  log(`rules/links.json: ${links.length} rules, ${names.length} tracking parameters`);
+  const links = linkRules({ params, keep: entries('link-params-keep.txt'), noCookies: entries('no-cookies.txt') });
+  write('rules/links.json', links.rules);
+  log(`rules/links.json: ${links.rules.length} rules, ${links.everywhere} tracking parameters on every site, more on ${links.sites} sites`);
 
   // Links that go through a tracking page first. lib/rules.js turns these into rules when the extension starts.
-  const wrappers = entries('link-wrappers.txt').map((line) => {
-    const [urlFilter, param] = line.split(/\s+/);
-    return { urlFilter, param };
-  });
-  write('links/wrappers.json', wrappers);
-  log(`links/wrappers.json: ${wrappers.length} entries`);
+  const unique = [...new Map(wrappers.map((wrapper) => [JSON.stringify(wrapper), wrapper])).values()];
+  write('links/wrappers.json', unique);
+  log(`links/wrappers.json: ${unique.length} entries`);
 
-  // Boxes to hide.
-  const hiding = convertHiding([...easylist, ...easyprivacy, ...own]);
-  write('hide/generic.css', hiding.css);
-  write('hide/sites.json', hiding.table);
-  log(`hide: ${hiding.counts.everywhere + hiding.counts.careful} selectors for every site, more for ${hiding.counts.sites} sites, ${hiding.counts.skipped} skipped, ${hiding.table.noGeneric.length + hiding.table.noHiding.length} sites with an exception`);
+  // Boxes to hide, and page fixes. Trackers have no switch of their own, so they go with the ads.
+  fs.rmSync(path.join(out, 'fixes/tables'), { recursive: true, force: true });
+  const index = [];
+  for (const [name, lines] of [['ads', [...groups.ads, ...groups.trackers]], ['cookies', groups.cookies]]) {
+    const hiding = convertHiding(lines);
+    write(`hide/${name}.css`, hiding.css);
+    write(`hide/${name}.json`, hiding.table);
+    const { counts, table } = hiding;
+    log(`hide/${name}: ${counts.everywhere + counts.careful} selectors for every site, more for ${counts.sites} sites, styles for ${counts.styles}, advanced ones for ${counts.advanced}, ${counts.skipped} skipped, ${table.noGeneric.length + table.noHiding.length} sites with an exception`);
 
-  total += standIns.length + links.length;
+    const fixes = convertFixes(lines);
+    fixes.tables.forEach((fixTable, i) => {
+      const hosts = Object.keys(fixTable.sites).sort();
+      if (!hosts.length) return;
+      write(`fixes/tables/${name}-${i}.js`, `globalThis.duskFixes = ${JSON.stringify(fixTable)};\n`);
+      index.push({ group: name, file: `fixes/tables/${name}-${i}.js`, hosts });
+    });
+    log(`fixes for ${name}: ${fixes.counts.fixes} on ${fixes.counts.sites} sites`);
+    logSkipped(fixes.counts.skipped);
+  }
+  write('fixes/index.json', index);
+
+  total += standIns.length + links.rules.length + scamRules.length;
   log(`total: ${total} rules (limit ${MAX_RULES})`);
   if (total > MAX_RULES) throw new Error('Too many rules for Chrome');
-}
-
-function linkRules(names) {
-  const pages = ['main_frame', 'sub_frame'];
-  return [
-    {
-      id: 1, priority: 1, // Chrome leaves the address alone when none of the names is in it
-      action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: names } } } },
-      condition: { resourceTypes: pages },
-    },
-    {
-      id: 2, priority: PRIORITY.allowSite + 1, // Chrome skips this one when an exception with the same number or a higher one matches
-      action: {
-        type: 'modifyHeaders',
-        requestHeaders: [{ header: 'Sec-GPC', operation: 'set', value: '1' }, { header: 'DNT', operation: 'set', value: '1' }],
-      },
-      condition: { resourceTypes: [...pages, 'xmlhttprequest', 'ping', 'other'] },
-    },
-    { id: 3, priority: 1, action: { type: 'block' }, condition: { resourceTypes: ['ping', 'csp_report'], domainType: 'thirdParty' } },
-  ];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) build();

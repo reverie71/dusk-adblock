@@ -1,0 +1,9 @@
+! Trackers that the lists leave alone, because sites break without them. Other sites can still load them, but they get no cookies
+! and do not hear which page you are on.
+||cdn.optimizely.com^
+||logx.optimizely.com^
+||js.hs-scripts.com^
+||js.hs-analytics.net^
+||tags.tiqcdn.com^
+||cdn.pendo.io^
+||t.co/i/adsct
