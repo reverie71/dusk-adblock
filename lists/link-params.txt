@@ -45,7 +45,7 @@ pk_campaign
 pk_source
 pk_medium
 pk_kwd
-! Mail and marketing services: Mailchimp, HubSpot, Marketo, Vero
+! Mail and marketing services: Mailchimp, HubSpot, Vero. Not Marketo's mkt_tok, because its unsubscribe pages need it.
 mc_cid
 mc_eid
 _hsenc
@@ -54,6 +54,5 @@ __hstc
 __hssc
 __hsfp
 hsCtaTracking
-mkt_tok
 vero_id
 vero_conv

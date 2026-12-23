@@ -1,4 +1,5 @@
 ! Links that go to a tracking page first, with the real address in a parameter. The extension goes straight to the real address.
+! Leave out pages that are there to warn people, such as steamcommunity.com/linkfilter and linkedin.com/safety/go.
 ! Format: start of the link, then the name of the parameter.
 ||l.facebook.com/l.php? u
 ||lm.facebook.com/l.php? u
@@ -10,7 +11,5 @@
 ||www.google.com/url?*&url=http url
 ||www.youtube.com/redirect? q
 ||out.reddit.com/ url
-||steamcommunity.com/linkfilter/? u
 ||t.umblr.com/redirect? z
 ||slack-redir.net/link? url
-||www.linkedin.com/safety/go? url

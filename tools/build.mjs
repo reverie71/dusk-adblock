@@ -66,7 +66,7 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
   const hiding = convertHiding([...easylist, ...easyprivacy, ...own]);
   write('hide/generic.css', hiding.css);
   write('hide/sites.json', hiding.table);
-  log(`hide: ${hiding.counts.everywhere + hiding.counts.careful} selectors for every site, more for ${hiding.counts.sites} sites, ${hiding.counts.skipped} skipped`);
+  log(`hide: ${hiding.counts.everywhere + hiding.counts.careful} selectors for every site, more for ${hiding.counts.sites} sites, ${hiding.counts.skipped} skipped, ${hiding.table.noGeneric.length + hiding.table.noHiding.length} sites with an exception`);
 
   total += standIns.length + links.length;
   log(`total: ${total} rules (limit ${MAX_RULES})`);
@@ -82,7 +82,7 @@ function linkRules(names) {
       condition: { resourceTypes: pages },
     },
     {
-      id: 2, priority: 1,
+      id: 2, priority: PRIORITY.allowSite + 1, // Chrome skips this one when an exception with the same number or a higher one matches
       action: {
         type: 'modifyHeaders',
         requestHeaders: [{ header: 'Sec-GPC', operation: 'set', value: '1' }, { header: 'DNT', operation: 'set', value: '1' }],
