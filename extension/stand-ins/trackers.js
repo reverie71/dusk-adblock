@@ -14,7 +14,7 @@
   const waiting = Array.isArray(window._gaq) ? window._gaq : [];
   const run = (command) => {
     if (typeof command === 'function') { try { command(); } catch (error) { console.warn(error); } }
-    if (Array.isArray(command) && /(^|\.)_link$/.test(command[0]) && typeof command[1] === 'string') location.assign(command[1]);
+    if (Array.isArray(command) && String(command[0]).split('.').pop() === '_link' && typeof command[1] === 'string') location.assign(command[1]);
   };
   window._gaq = quiet({ push: (...commands) => { commands.forEach(run); return 0; } });
   waiting.forEach(run);

@@ -153,9 +153,9 @@
     if (text === 'emptyObj') return '{}';
     if (text === 'emptyArr') return '[]';
     if (text === 'emptyStr' || text.startsWith('war:')) return '';
-    const [, from, to = from] = /^length:(\d+)(?:-(\d+))?$/.exec(text) ?? [];
-    if (from !== undefined) return 'x'.repeat(Math.min(500000, Number(from) + Math.floor(Math.random() * (Number(to) - Number(from) + 1))));
-    return text;
+    if (!text.startsWith('length:')) return text;
+    const [least, most = least] = text.slice(7).split('-').map(Number); // "length:20-30" is any text of 20 to 30 letters
+    return 'x'.repeat(Math.min(500000, least + Math.floor(Math.random() * (most - least + 1))) || 0);
   };
 
   // Answers matching fetch() calls without sending them.
