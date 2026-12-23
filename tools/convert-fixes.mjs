@@ -1,4 +1,4 @@
-// Turns the page fixes of a list into tables for extension/fixes/library.js.
+// Turns the page fixes of a list into tables for tools/page-fixes.js.
 //
 //   example.com##+js(set, adsBlocked, false)    run "set" with these arguments on example.com
 //   example.com#@#+js(set, adsBlocked, false)   not this one on example.com
@@ -9,7 +9,7 @@ const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/;
 
 const TABLES = 8; // a page loads one or two of them, so more tables means less to read per page
 
-// The names that lists use, and what they are called in library.js. A list may use the short or the long name.
+// The names that lists use, and what they are called in page-fixes.js. A list may use the short or the long name.
 const NAMES = {
   set: 'set-constant set trusted-set-constant trusted-set',
   stopOnRead: 'abort-on-property-read aopr',

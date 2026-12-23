@@ -29,7 +29,7 @@ before(async () => {
       'inner.example/': '<div class="our-cookie-words" style="position:fixed">We use cookies. <button onclick="fetch(`/said-no`)">Reject all</button></div>',
       'app.example/': `<div class="cookie-choice-made" style="position:fixed">Our cookie rules. ${'Long text of an app. '.repeat(300)}
         <button onclick="document.title = 'clicked'">Decline</button></div>`,
-      'accept-only.example/': banner('<button>Accept all</button><button>Settings</button>'),
+      'accept-only.example/': banner('<button>Accept all</button><button>Read more</button>'),
       'other-box.example/': '<div role="dialog" style="position:fixed">Do you consent to deleting this photo? <button onclick="document.title=\'clicked\'">Decline</button></div>',
       'tags.example/': `<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
         <script async src="https://www.google-analytics.com/analytics.js"></script>

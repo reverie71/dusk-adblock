@@ -36,7 +36,7 @@ async function fixScripts(settings) {
   const index = await (await fetch(chrome.runtime.getURL('fixes/index.json'))).json();
   return index.filter(({ group }) => settings[group]).map(({ file, hosts }) => ({
     id: file,
-    js: [file, 'fixes/library.js'],
+    js: [file],
     matches: hosts.map((host) => `*://*.${host}/*`), // the site itself and everything in it
     excludeMatches: settings.paused.flatMap(patternsFor),
     world: 'MAIN', // the fixes change what the page's own scripts see

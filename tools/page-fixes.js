@@ -1,14 +1,11 @@
 // Page fixes: small changes to one site's own scripts, such as "pretend the ads loaded" or "remember that cookies were refused".
 //
 // The lists say which site needs which fix:   example.com##+js(set, adsBlocked, false)
-// tools/convert-fixes.mjs puts those lines in fixes/table-*.js, which Chrome loads right before this file, inside the page and
-// before the page's own scripts. A page that no list mentions loads neither.
-(() => {
+// tools/convert-fixes.mjs puts those lines in tables, and tools/build.mjs writes each table together with this code to a file in
+// extension/fixes. Chrome runs the file inside the page, before the page's own scripts. A page that no list mentions gets none.
+// Every file has its own copy of this code, because Chrome runs a shared file only once per page, also when two tables need it.
+((table) => { // { fixes: [[name, ...arguments]], sites: { host: [numbers of fixes] }, not: { host: [...] } }
   'use strict';
-
-  const table = globalThis.duskFixes; // { fixes: [[name, ...arguments]], sites: { host: [numbers of fixes] }, not: { host: [...] } }
-  delete globalThis.duskFixes;
-  if (!table) return;
 
   // ---- Helpers ----
 
@@ -877,4 +874,4 @@
     const [name, ...args] = table.fixes[number];
     try { FIXES[name](...args); } catch (error) { console.debug('Dusk Adblock:', name, error); } // one that fails must not stop the others
   }
-})();
+})(TABLE);

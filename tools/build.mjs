@@ -20,6 +20,11 @@ const HOSTS_PER_RULE = 2000;
 const YOUTUBE = /youtube|youtu\.be|googlevideo|ytimg/i;
 const MAY_NAME_YOUTUBE = ['easylist.txt', 'easyprivacy.txt', 'own.txt'];
 
+// A table of page fixes together with the code that does them.
+export function withFixCode(table) {
+  return fs.readFileSync(path.join(ROOT, 'tools/page-fixes.js'), 'utf8').replace(/TABLE\);\s*$/, () => `${JSON.stringify(table)});\n`);
+}
+
 export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 'extension'), log = console.log } = {}) {
   const read = (name) => {
     const lines = readList(path.join(lists, name));
@@ -92,7 +97,7 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
   log(`links/wrappers.json: ${unique.length} entries`);
 
   // Boxes to hide, and page fixes. Trackers have no switch of their own, so they go with the ads.
-  fs.rmSync(path.join(out, 'fixes/tables'), { recursive: true, force: true });
+  fs.rmSync(path.join(out, 'fixes'), { recursive: true, force: true });
   const index = [];
   for (const [name, lines] of [['ads', [...groups.ads, ...groups.trackers]], ['cookies', groups.cookies]]) {
     const hiding = convertHiding(lines);
@@ -105,8 +110,8 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
     fixes.tables.forEach((fixTable, i) => {
       const hosts = Object.keys(fixTable.sites).sort();
       if (!hosts.length) return;
-      write(`fixes/tables/${name}-${i}.js`, `globalThis.duskFixes = ${JSON.stringify(fixTable)};\n`);
-      index.push({ group: name, file: `fixes/tables/${name}-${i}.js`, hosts });
+      write(`fixes/${name}-${i}.js`, withFixCode(fixTable));
+      index.push({ group: name, file: `fixes/${name}-${i}.js`, hosts });
     });
     log(`fixes for ${name}: ${fixes.counts.fixes} on ${fixes.counts.sites} sites`);
     logSkipped(fixes.counts.skipped);

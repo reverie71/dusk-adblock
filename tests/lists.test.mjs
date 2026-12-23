@@ -188,10 +188,10 @@ test('updating the lists replaces them only when every download is good', async 
 });
 
 test('the extension uses only its own files', () => {
-  const files = fs.readdirSync(EXTENSION, { recursive: true }).filter((file) => /\.(js|html|css)$/.test(file) && !/^(hide.*\.css|fixes.tables)/.test(file));
+  const files = fs.readdirSync(EXTENSION, { recursive: true }).filter((file) => /\.(js|html|css)$/.test(file) && !/^hide.*\.css/.test(file));
   assert.ok(files.length > 10);
   for (const file of files) {
-    const text = fs.readFileSync(path.join(EXTENSION, file), 'utf8');
+    const text = fs.readFileSync(path.join(EXTENSION, file), 'utf8').replace(/^\}\)\(\{.*\}\);$/m, ''); // the table in a file of page fixes is only data
     assert.doesNotMatch(text, /(src|href)="https?:|import .*https?:|fetch\(['"`]http|\beval\(|new Function/, file);
   }
 });

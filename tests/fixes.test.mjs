@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { withFixCode } from '../tools/build.mjs';
 import { convertFixes } from '../tools/convert-fixes.mjs';
 import { convertHiding } from '../tools/convert-hiding.mjs';
 import { openChrome, sleep, waitFor } from './chrome.mjs';
@@ -97,9 +98,12 @@ before(async () => {
       const index = [];
       tables.forEach((table, i) => {
         if (!Object.keys(table.sites).length) return;
-        fs.writeFileSync(path.join(folder, `fixes/tables/ads-${i}.js`), `globalThis.duskFixes = ${JSON.stringify(table)};`);
-        index.push({ group: 'ads', file: `fixes/tables/ads-${i}.js`, hosts: Object.keys(table.sites) });
+        fs.writeFileSync(path.join(folder, `fixes/ads-${i}.js`), withFixCode(table));
+        index.push({ group: 'ads', file: `fixes/ads-${i}.js`, hosts: Object.keys(table.sites) });
       });
+      const [more] = convertFixes(['set.example##+js(set, fromTheOtherTable, 1)']).tables.filter((table) => table.sites['set.example']);
+      fs.writeFileSync(path.join(folder, 'fixes/cookies-0.js'), withFixCode(more));
+      index.push({ group: 'cookies', file: 'fixes/cookies-0.js', hosts: ['set.example'] });
       fs.writeFileSync(path.join(folder, 'fixes/index.json'), JSON.stringify(index));
       fs.writeFileSync(path.join(folder, 'hide/ads.json'), JSON.stringify(convertHiding(HIDING).table));
       fs.writeFileSync(path.join(folder, 'scam/sites.json'), '["scam.example"]');
@@ -116,10 +120,15 @@ for (const [name, { results, sorted }] of Object.entries(SITES)) {
     await waitFor(async () => (await read()).length >= results.length, 'the results', 4000).catch(() => {});
     await sleep(150); // nothing more may come
     assert.deepEqual(await read(), results);
-    assert.equal(await tab.run('() => typeof duskFixes'), 'undefined');
     await tab.close();
   });
 }
+
+test('a site in two tables gets the fixes of both', async () => {
+  const tab = await chrome.openTab('https://set.example/');
+  assert.equal(await tab.run('() => window.fromTheOtherTable'), 1);
+  await tab.close();
+});
 
 test('advanced hiding: finds, hides, changes and removes', async () => {
   const tab = await chrome.openTab('https://boxes.example/start');
