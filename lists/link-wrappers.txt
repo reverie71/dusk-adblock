@@ -13,3 +13,13 @@
 ||out.reddit.com/ url
 ||t.umblr.com/redirect? z
 ||slack-redir.net/link? url
+!
+! Links with the real address in the path. Format: a regular expression, with the address as its first group. It has to match the
+! whole link, because Chrome keeps the rest.
+!
+! Google's viewer for AMP pages, two "no referrer" services, the link counter of Amazon's mail service, and Amazon's ads
+/^https?:\/\/(?:www\.)?google\.[a-z.]+\/amp\/s\/(.+)/
+/^https?:\/\/(?:www\.)?href\.li\/\?(https?.+)/
+/^https?:\/\/(?:www\.)?anonym\.(?:to|es)\/\?(https?.+)/
+/^https?:\/\/[a-z0-9.-]+\.awstrack\.me\/[A-Z]\d\/(https?[^\/]+).*/
+/^https?:\/\/[a-z0-9.-]*amazon-adsystem\.com\/x\/c\/.+?\/(https?:\/\/.+)/

@@ -30,18 +30,18 @@ function pauseRule(site, i) {
 // address, which differs per install, so they cannot be in a rule file.
 async function wrapperRules() {
   const wrappers = await (await fetch(chrome.runtime.getURL('links/wrappers.json'))).json();
-  return wrappers.map(({ urlFilter, param }, i) => ({
+  return wrappers.map(({ urlFilter, param, regexFilter }, i) => ({
     id: WRAPPER_IDS_FROM + i,
     priority: WRAPPER_PRIORITY,
     action: {
       type: 'redirect',
-      redirect: {
+      redirect: regexFilter ? { regexSubstitution: `${chrome.runtime.getURL('links/skip.html')}?real-address=\\1` } : {
         transform: {
           scheme: 'chrome-extension', host: chrome.runtime.id, port: '', path: '/links/skip.html',
           queryTransform: { addOrReplaceParams: [{ key: 'real-address-in', value: param }] },
         },
       },
     },
-    condition: { urlFilter, resourceTypes: ['main_frame'] },
+    condition: { ...(regexFilter ? { regexFilter } : { urlFilter }), resourceTypes: ['main_frame'] },
   }));
 }

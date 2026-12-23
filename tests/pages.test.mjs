@@ -174,6 +174,27 @@ test('a wrapped link goes straight to the real address', async () => {
   await tab.close();
 });
 
+test('a link with the real address in its path goes there too', async () => {
+  const links = {
+    'https://www.google.com/amp/s/news.example/%3Fa=1': 'https://news.example/%3Fa=1',
+    'https://www.google.co.uk/amp/s/news.example/': 'https://news.example/',
+    'https://href.li/?https://news.example/?a=1&b=2': 'https://news.example/?a=1&b=2',
+    'https://anonym.to/?https://news.example/#part': 'https://news.example/#part',
+    'https://abc.r.us-east-1.awstrack.me/L0/https:%2F%2Fnews.example%2F%3Fa=1/1/0100-xyz/sig=1': 'https://news.example/?a=1',
+    'https://aax-us-east.amazon-adsystem.com/x/c/JAbc/123/https://news.example/?a=1': 'https://news.example/?a=1',
+    'https://www.youtube.com/redirect?event=x&q=https%3A%2F%2Fnews.example%2F': 'https://news.example/',
+  };
+  const arrived = await Promise.all(Object.entries(links).map(async ([link, address]) => {
+    const tab = await chrome.openTab(link);
+    const at = () => tab.run('() => location.href').catch(() => '');
+    await waitFor(async () => (await at()) === address, link, 4000).catch(() => {});
+    const result = await at();
+    await tab.close();
+    return [link, result];
+  }));
+  assert.deepEqual(Object.fromEntries(arrived), links);
+});
+
 test('the "tracking links" switch', async () => {
   await flip('https://news.example/', '[data-key=links]');
   const tab = await chrome.openTab('https://news.example/?utm_source=x');

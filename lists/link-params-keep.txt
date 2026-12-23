@@ -44,3 +44,8 @@ site:login.live.com
 site:appleid.apple.com
 site:okta.com
 site:auth0.com
+site:mail.google.com
+site:docs.google.com
+site:drive.google.com
+site:meet.google.com
+site:calendar.google.com

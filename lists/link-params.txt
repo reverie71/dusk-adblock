@@ -56,3 +56,138 @@ __hsfp
 hsCtaTracking
 vero_id
 vero_conv
+! Google Analytics' short names, used by some shops
+ga_source
+ga_medium
+ga_term
+ga_content
+ga_campaign
+ga_place
+! Newsletters and social posts: Omeda, Optimizely, Echobox, X, LinkedIn, Adobe, MSN, Alibaba, Webtrekk, Mapp, Ceneo
+oly_enc_id
+mc_tc
+Echobox
+__twitter_impression
+ref_src
+ref_url
+trk
+trkCampaign
+sc_cid
+cmpid
+ocid
+spm
+wt_zmc
+wtrid
+hmb_campaign
+hmb_medium
+hmb_source
+otm_campaign
+otm_medium
+otm_source
+otm_content
+otm_term
+tracking_source
+ceneo_spo
+os_ehash
+gs_l
+afid
+!
+! On some sites only. Format: name, then the sites.
+!
+! YouTube and Spotify: who shared the link
+si youtube.com,youtu.be,open.spotify.com
+embeds_referring_euri youtube.com,youtubekids.com
+embeds_referring_origin youtube.com,youtubekids.com
+source_ve_path youtube.com,youtubekids.com
+! Amazon: which box on which page you clicked
+pf_rd_r amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pf_rd_p amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pf_rd_m amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pf_rd_s amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pf_rd_t amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pf_rd_i amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pd_rd_r amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pd_rd_w amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pd_rd_wg amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+pd_rd_i amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+ref_ amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+refRID amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+linkCode amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+linkId amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+creativeASIN amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+ascsubtag amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+aaxitk amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+hsa_cr_id amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+content-id amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+spIA amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+ms3_c amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+dchild amazon.com,amazon.co.uk,amazon.ca,amazon.de,amazon.com.au,amazon.fr,amazon.it,amazon.es,amazon.nl,amazon.co.jp,amazon.in,amazon.com.mx,amazon.com.br
+! Google: your click and your session
+ved google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+ei google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+sei google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+gs_lcp google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+gs_lp google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+gs_ssp google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+usg google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+aqs google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+sourceid google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+rlz google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+sxsrf google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+gws_rd google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+gfe_rd google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+uact google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+esrc google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+pcampaignid google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+iflsig google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+ictx google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+cshid google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+fbs google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+sca_esv google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+sca_upv google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+atyp google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+vet google.com,google.co.uk,google.ca,google.de,google.com.au,google.fr,google.it,google.es,google.nl,google.co.jp,google.co.in,google.com.mx,google.com.br
+! eBay
+_trkparms ebay.com
+_trksid ebay.com
+! Facebook
+__tn__ facebook.com
+eid facebook.com
+comment_tracking facebook.com
+dti facebook.com
+ftentidentifier facebook.com
+ls_ref facebook.com
+action_history facebook.com
+tracking facebook.com
+referral_code facebook.com
+referral_story_type facebook.com
+sfnsn facebook.com
+wtsid facebook.com
+! TikTok
+preview_pb tiktok.com
+share_app_name tiktok.com
+share_iid tiktok.com
+sender_device tiktok.com
+is_from_webapp tiktok.com
+! X
+t x.com,twitter.com
+cn x.com,twitter.com
+! Bing
+form bing.com
+sk bing.com
+sp bing.com
+sc bing.com
+qs bing.com
+qp bing.com
+! Best Buy
+irclickid bestbuy.com
+acampID bestbuy.com
+! News and other sites
+taid reuters.com,pcmag.com
+intcid wired.com
+guccounter techcrunch.com
+guce_referrer techcrunch.com
+guce_referrer_sig techcrunch.com
+ncid techcrunch.com
+sr_share techcrunch.com
+funnelUUID quizlet.com

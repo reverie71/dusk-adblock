@@ -18,7 +18,7 @@ const HOSTS_PER_RULE = 2000;
 // YouTube changes too fast for lists. Its own script (extension/youtube) and lists/own.txt take care of it, and two that work on the
 // same page get in each other's way. EasyList and EasyPrivacy only block and hide there, which is fine.
 const YOUTUBE = /youtube|youtu\.be|googlevideo|ytimg/i;
-const MAY_NAME_YOUTUBE = ['easylist.txt', 'easyprivacy.txt', 'own.txt'];
+const MAY_NAME_YOUTUBE = ['easylist.txt', 'easyprivacy.txt', 'own.txt', 'link-params.txt', 'link-wrappers.txt'];
 
 // A table of page fixes together with the code that does them.
 export function withFixCode(table) {
@@ -46,7 +46,10 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
   let total = 0;
   const sites = [];
   const params = entries('link-params.txt').map((line) => { const [param, hosts] = line.split(/\s+/); return { param, hosts: hosts?.split(',') ?? [] }; });
-  const wrappers = entries('link-wrappers.txt').map((line) => { const [urlFilter, param] = line.split(/\s+/); return { urlFilter, param }; });
+  const wrappers = entries('link-wrappers.txt').map((line) => {
+    const [pattern, param] = line.split(/\s+/);
+    return param ? { urlFilter: pattern, param } : { regexFilter: pattern.slice(1, -1) };
+  });
   for (const [name, lines] of Object.entries(groups)) {
     const found = convertNetwork(lines, STAND_IN_NAMES, tooBig);
     sites.push(...found.sites);
