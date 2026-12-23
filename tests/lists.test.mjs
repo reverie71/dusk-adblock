@@ -166,14 +166,14 @@ test('advanced hiding becomes steps', () => {
 
 test('updating the lists replaces them only when every download is good', async () => {
   const folder = temporary();
-  const sources = [{ name: 'EasyList', file: 'a.txt', url: 'a' }, { name: 'EasyPrivacy', file: 'b.txt', url: 'b' }];
+  const sources = [{ name: 'EasyList', file: 'a.txt', url: 'https://a.example/lists/a' }, { name: 'EasyPrivacy', file: 'b.txt', url: 'https://a.example/lists/b' }];
   const old = '! an old copy\n';
   const reset = () => {
     fs.writeFileSync(path.join(folder, 'sources.json'), JSON.stringify(sources));
     for (const { file } of sources) fs.writeFileSync(path.join(folder, file), old);
   };
   const list = (title) => `[Adblock Plus 2.0]\n! Version: 7\n! Title: ${title}\n! Last modified: today\n||x.com^\n`;
-  const server = (answers) => async (url) => ({ ok: answers[url] !== undefined, status: 404, text: async () => answers[url] });
+  const server = (answers) => async (url) => { const text = answers[url.replace('https://a.example/lists/', '')]; return { ok: text !== undefined, status: 404, text: async () => text }; };
   const run = (answers) => updateLists({ folder, download: server(answers), log() {} });
   const readList = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
 
@@ -185,6 +185,21 @@ test('updating the lists replaces them only when every download is good', async 
   await run({ a: list('EasyList'), b: list('EasyPrivacy') });
   assert.equal(readList('b.txt'), list('EasyPrivacy'));
   assert.equal(JSON.parse(readList('sources.json'))[0].version, '7');
+
+  // A list in parts. A part from somewhere else is not taken.
+  await run({ a: `${list('EasyList')}!#include more.txt\n||z.com^`, b: list('EasyPrivacy'), 'more.txt': '||y.com^' });
+  assert.equal(readList('a.txt'), `${list('EasyList')}||y.com^\n||z.com^`);
+  await assert.rejects(run({ a: `${list('EasyList')}!#include https://b.example/x.txt`, b: list('EasyPrivacy') }), /strange part/);
+  await assert.rejects(run({ a: `${list('EasyList')}!#include a`, b: list('EasyPrivacy') }), /strange part/);
+});
+
+test('every list says where it is from and what its license is', () => {
+  const lists = path.join(import.meta.dirname, '../lists');
+  for (const source of JSON.parse(fs.readFileSync(path.join(lists, 'sources.json'), 'utf8'))) {
+    for (const key of ['name', 'homepage', 'credit', 'license', 'licensePage', 'lastModified']) assert.ok(source[key], `${source.file}: ${key}`);
+    assert.match(source.url, /^https:\/\//);
+    assert.ok(fs.existsSync(path.join(lists, source.file)));
+  }
 });
 
 test('the extension uses only its own files', () => {
