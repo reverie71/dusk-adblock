@@ -1,0 +1,59 @@
+! Names that are only used to follow people from link to link. They are removed from page addresses.
+! One name per line. Leave out anything a page could need, such as id, ref or source.
+!
+! Campaign tags read by Google Analytics and most other analytics tools
+utm_source
+utm_medium
+utm_campaign
+utm_term
+utm_content
+utm_id
+utm_source_platform
+utm_creative_format
+utm_marketing_tactic
+! Google Ads and Google Analytics
+gclid
+gclsrc
+dclid
+gbraid
+wbraid
+gad_source
+gad_campaignid
+srsltid
+_ga
+_gl
+! Facebook and Instagram
+fbclid
+igsh
+igshid
+! Microsoft, Yandex, X, TikTok, LinkedIn
+msclkid
+yclid
+twclid
+ttclid
+li_fat_id
+! Matomo
+mtm_campaign
+mtm_source
+mtm_medium
+mtm_content
+mtm_keyword
+mtm_cid
+mtm_group
+mtm_placement
+pk_campaign
+pk_source
+pk_medium
+pk_kwd
+! Mail and marketing services: Mailchimp, HubSpot, Marketo, Vero
+mc_cid
+mc_eid
+_hsenc
+_hsmi
+__hstc
+__hssc
+__hsfp
+hsCtaTracking
+mkt_tok
+vero_id
+vero_conv

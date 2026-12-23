@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dusk Adblock</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Dusk Adblock</h1>
+  <p id="site-name"></p>
+
+  <label class="row site"><span>Block on this site</span><input type="checkbox" disabled id="site"></label>
+
+  <h2>On every site</h2>
+  <label class="row"><span>Ads and trackers</span><input type="checkbox" disabled data-key="ads"></label>
+  <label class="row"><span>Cookie banners</span><input type="checkbox" disabled data-key="cookies"></label>
+  <label class="row"><span>Tracking links</span><input type="checkbox" disabled data-key="links"></label>
+  <label class="row"><span>YouTube ads</span><input type="checkbox" disabled data-key="youtube"></label>
+
+  <p id="message" role="status"></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

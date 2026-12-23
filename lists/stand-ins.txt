@@ -1,0 +1,11 @@
+! Pages often wait for these scripts or call functions from them, and break when they are missing.
+! Each one is answered with a small file from extension/stand-ins that does nothing.
+! Format: address, then file.
+||google-analytics.com/analytics.js analytics.js
+||googletagmanager.com/gtag/js analytics.js
+||googletagmanager.com/gtm.js analytics.js
+||googletagservices.com/tag/js/gpt.js ad-tags.js
+||securepubads.g.doubleclick.net/tag/js/gpt.js ad-tags.js
+||pagead2.googlesyndication.com/tag/js/gpt.js ad-tags.js
+||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js ad-tags.js
+||c.amazon-adsystem.com/aax2/apstag.js ad-tags.js

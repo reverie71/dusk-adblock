@@ -1,0 +1,124 @@
+! Addresses for tests/blocking.test.mjs. Format: kind of request, address, and the site that asks for it (example.com when left out).
+
+! BLOCK: ads
+script https://ad.doubleclick.net/ddm/adj/N1/B1;sz=300x250
+script https://securepubads.g.doubleclick.net/tag/js/gpt.js
+script https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1
+script https://www.googletagservices.com/tag/js/gpt.js
+sub_frame https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-1
+sub_frame https://tpc.googlesyndication.com/safeframe/1-0-40/html/container.html
+script https://c.amazon-adsystem.com/aax2/apstag.js
+xmlhttprequest https://aax.amazon-adsystem.com/e/dtb/bid
+script https://cdn.taboola.com/libtrc/example/loader.js
+script https://widgets.outbrain.com/outbrain.js
+xmlhttprequest https://ib.adnxs.com/ut/v3/prebid
+xmlhttprequest https://fastlane.rubiconproject.com/a/api/fastlane.json
+xmlhttprequest https://htlb.casalemedia.com/openrtb/pbjs
+script https://static.criteo.net/js/ld/publishertag.js
+xmlhttprequest https://bidder.criteo.com/cdb
+image https://ads.pubmatic.com/AdServer/js/pug.gif
+script https://js.adsrvr.org/up_loader.1.1.0.js
+script https://cdn.adsafeprotected.com/iasPET.1.js
+script https://cdn.doubleverify.com/dvtp_src.js
+script https://a.teads.tv/page/1/tag
+script https://s0.2mdn.net/ads/studio/Enabler.js
+script https://www.googleadservices.com/pagead/conversion.js
+image https://sync.taboola.com/sg/abc/1/rtb-h/?taboola_hm=x
+script https://imasdk.googleapis.com/js/sdkloader/ima3.js
+image https://example.com/banner_ads/top.gif
+
+! BLOCK: trackers
+script https://www.google-analytics.com/analytics.js
+xmlhttprequest https://www.google-analytics.com/g/collect?v=2&tid=G-ABC123&en=page_view
+script https://www.googletagmanager.com/gtag/js?id=G-ABC123
+script https://www.googletagmanager.com/gtm.js?id=GTM-ABC123
+script https://connect.facebook.net/en_US/fbevents.js
+image https://www.facebook.com/tr/?id=123&ev=PageView
+script https://bat.bing.com/bat.js
+script https://snap.licdn.com/li.lms-analytics/insight.min.js
+image https://px.ads.linkedin.com/collect/?pid=1
+script https://s.pinimg.com/ct/core.js
+script https://sc-static.net/scevent.min.js
+script https://www.redditstatic.com/ads/pixel.js
+script https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=ABC
+script https://static.ads-twitter.com/uwt.js
+script https://static.hotjar.com/c/hotjar-123.js?sv=6
+script https://www.clarity.ms/tag/abc123
+script https://sb.scorecardresearch.com/beacon.js
+script https://cdn.segment.com/analytics.js/v1/abc123/analytics.min.js
+xmlhttprequest https://api.segment.io/v1/t
+script https://js-agent.newrelic.com/nr-loader-spa-1.255.0.min.js
+script https://static.cloudflareinsights.com/beacon.min.js
+script https://cdn.logrocket.com/LogRocket.min.js
+script https://edge.fullstory.com/s/fs.js
+script https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js
+script https://static.chartbeat.com/js/chartbeat.js
+script https://secure.quantserve.com/quant.js
+script https://mc.yandex.ru/metrika/tag.js
+script https://openfpcdn.io/fingerprintjs/v4
+script https://tags.bluekai.com/site/12345
+image https://pixel.wp.com/g.gif?v=ext
+ping https://example.org/csp-or-beacon
+
+! BLOCK: YouTube's own ad addresses
+xmlhttprequest https://www.youtube.com/pagead/adview?ai=x https://www.youtube.com
+xmlhttprequest https://www.youtube.com/youtubei/v1/player/ad_break https://www.youtube.com
+xmlhttprequest https://www.youtube.com/api/stats/ads?ver=2 https://www.youtube.com
+
+! ALLOW: YouTube
+xmlhttprequest https://www.youtube.com/youtubei/v1/player?prettyPrint=false https://www.youtube.com
+xmlhttprequest https://www.youtube.com/youtubei/v1/next?prettyPrint=false https://www.youtube.com
+xmlhttprequest https://www.youtube.com/youtubei/v1/get_watch?prettyPrint=false https://www.youtube.com
+xmlhttprequest https://www.youtube.com/youtubei/v1/reel/reel_watch_sequence?prettyPrint=false https://www.youtube.com
+xmlhttprequest https://www.youtube.com/api/stats/watchtime?ns=yt&el=detailpage https://www.youtube.com
+xmlhttprequest https://rr1---sn-abc.googlevideo.com/videoplayback?expire=1&ei=x&mime=video%2Fmp4 https://www.youtube.com
+image https://i.ytimg.com/vi/abc/hqdefault.jpg https://www.youtube.com
+sub_frame https://www.youtube.com/embed/dQw4w9WgXcQ
+
+! ALLOW: sign-in, payments, "are you a robot" checks
+script https://www.google.com/recaptcha/api.js
+script https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js
+script https://js.hcaptcha.com/1/api.js
+script https://challenges.cloudflare.com/turnstile/v0/api.js
+script https://accounts.google.com/gsi/client
+sub_frame https://accounts.google.com/gsi/button?type=standard&client_id=x
+script https://connect.facebook.net/en_US/sdk.js
+script https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js
+script https://js.stripe.com/v3/
+script https://www.paypal.com/sdk/js?client-id=x
+main_frame https://accounts.google.com/signin
+main_frame https://login.microsoftonline.com/common/oauth2/authorize
+
+! ALLOW: shared files that pages need
+stylesheet https://fonts.googleapis.com/css2?family=Roboto
+font https://fonts.gstatic.com/s/roboto/v30/abc.woff2
+script https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js
+script https://code.jquery.com/jquery-3.7.1.min.js
+script https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js
+script https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js
+script https://unpkg.com/react@18/umd/react.production.min.js
+script https://maps.googleapis.com/maps/api/js?key=x
+sub_frame https://player.vimeo.com/video/76979871
+sub_frame https://player.twitch.tv/?video=1&parent=example.com
+script https://example.disqus.com/embed.js
+script https://embed.typeform.com/next/embed.js
+
+! ALLOW: well-known sites
+main_frame https://www.google.com/search?q=cats
+main_frame https://www.reddit.com/r/all/
+main_frame https://www.amazon.com/dp/B000000000
+main_frame https://www.netflix.com/browse
+main_frame https://en.wikipedia.org/wiki/Advertising
+script https://en.wikipedia.org/w/load.php?modules=startup&only=scripts https://en.wikipedia.org
+image https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg https://en.wikipedia.org
+script https://github.githubassets.com/assets/app.js https://github.com
+image https://avatars.githubusercontent.com/u/1?v=4 https://github.com
+image https://i.redd.it/abc.jpg https://www.reddit.com
+script https://static.xx.fbcdn.net/rsrc.php/v3/abc/x.js https://www.facebook.com
+script https://discord.com/assets/abc.js https://discord.com
+script https://open.spotifycdn.com/cdn/build/web-player/web-player.abc.js https://open.spotify.com
+xmlhttprequest https://docs.google.com/document/d/abc/save?id=abc https://docs.google.com
+image https://example.com/images/header.png
+script https://example.com/js/app.js
+stylesheet https://example.com/css/main.css
+xmlhttprequest https://api.example.com/v1/items?page=2

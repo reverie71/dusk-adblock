@@ -1,0 +1,7 @@
+! Our own additions to the two lists. Same filter syntax.
+!
+! The Roku Channel shows "Ad Blocker Alert" when a test box named .text-ad is hidden. Found by testing.
+@@||roku.com^$generichide
+!
+! YouTube's "Ad blockers are not allowed" window.
+youtube.com##tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)
