@@ -185,8 +185,7 @@ test('the "tracking links" switch', async () => {
 test('cookie banners: the "no" button is clicked, and only that one', async () => {
   const titleAfter = async (site) => {
     const tab = await chrome.openTab(`https://${site}/`);
-    await sleep(1500);
-    const title = await tab.run('() => document.title');
+    const title = await waitFor(() => tab.run('() => document.title'), 'a click', 1500).catch(() => ''); // no click: no title
     await tab.close();
     return title;
   };
