@@ -52,8 +52,8 @@ async function startServer(folder, pages) {
   return { server, requests, port: server.address().port };
 }
 
-// Opens Chrome. `edit(folder)` can change a copy of the extension before it is loaded.
-export async function openChrome({ extension = EXTENSION, pages = {}, edit = () => {}, local = true } = {}) {
+// Opens Chrome. `edit(folder)` can change a copy of the extension before it is loaded. `local: false` uses the real internet.
+export async function openChrome({ extension = EXTENSION, pages = {}, edit = () => {}, local = true, flags = [] } = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'adblock-test-'));
   // A copy, because Chrome writes files of its own into an extension folder.
   const copy = path.join(folder, 'extension');
@@ -63,7 +63,7 @@ export async function openChrome({ extension = EXTENSION, pages = {}, edit = () 
   const { server, requests, port } = await startServer(folder, pages);
   const chrome = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${path.join(folder, 'profile')}`, '--enable-unsafe-extension-debugging',
-    '--no-first-run', '--no-default-browser-check', '--mute-audio', '--window-size=1280,900',
+    '--no-first-run', '--no-default-browser-check', '--mute-audio', '--window-size=1280,900', ...flags,
     ...(local ? [`--host-resolver-rules=MAP * 127.0.0.1:${port}`, '--ignore-certificate-errors', '--disable-background-networking'] : []),
     'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -139,9 +139,12 @@ export async function openChrome({ extension = EXTENSION, pages = {}, edit = () 
     arrived: (url) => requests.some((request) => request.url.startsWith(url)),
     async close() {
       socket.close();
-      const stopped = new Promise((done) => chrome.once('exit', done));
-      chrome.kill();
-      await stopped;
+      if (chrome.exitCode === null && chrome.signalCode === null) { // it may have stopped by itself
+        const stopped = new Promise((done) => chrome.once('exit', done));
+        chrome.kill();
+        await Promise.race([stopped, sleep(5000)]);
+        chrome.kill('SIGKILL');
+      }
       server.closeAllConnections();
       server.close();
       fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

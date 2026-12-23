@@ -5,3 +5,17 @@
 !
 ! YouTube's "Ad blockers are not allowed" window.
 youtube.com##tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)
+!
+! YouTube's boxes for ads and for its own offers, by the names YouTube gives them. EasyList has most of them, but only in some places.
+youtube.com##ytd-ad-slot-renderer
+youtube.com##ytd-in-feed-ad-layout-renderer
+youtube.com##ytd-companion-slot-renderer
+youtube.com##ytd-action-companion-ad-renderer
+youtube.com##ytd-banner-promo-renderer
+youtube.com##ytd-statement-banner-renderer
+youtube.com##ytd-primetime-promo-renderer
+youtube.com##ytd-mealbar-promo-renderer
+youtube.com###masthead-ad
+youtube.com##.ytp-ad-overlay-slot
+youtube.com##ytd-rich-item-renderer:has(ytd-ad-slot-renderer)
+youtube.com##ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]
