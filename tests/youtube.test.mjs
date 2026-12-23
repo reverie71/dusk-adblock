@@ -131,10 +131,33 @@ test('an ad that plays is muted and skipped, and the sound comes back', async ()
   await tab.close();
 });
 
+test('an ad inside the video stream does not make the video jump to its end', async () => {
+  const tab = await chrome.openTab('https://www.youtube.com/watch?v=abc');
+  // The page's video is 600 seconds long. An ad of its own is shorter, a stream with an ad in it is longer.
+  const jumped = (duration) => tab.run(`async (duration) => {
+    JSON.parse('{"videoDetails":{"videoId":"abc","lengthSeconds":"600"}}');
+    const video = document.querySelector('video');
+    let time = 0;
+    Object.defineProperty(video, 'duration', { configurable: true, get: () => duration });
+    Object.defineProperty(video, 'currentTime', { configurable: true, get: () => time, set: (value) => { time = value; } });
+    movie_player.classList.add('ad-showing');
+    await new Promise((done) => setTimeout(done, 700));
+    movie_player.classList.remove('ad-showing');
+    return time;
+  }`, duration);
+  assert.equal(await jumped(30), 30);
+  assert.equal(await jumped(630), 0);
+  await tab.close();
+});
+
 test('the "ad blockers are not allowed" window is removed', async () => {
   const tab = await chrome.openTab('https://www.youtube.com/watch?v=abc');
-  await tab.run(`() => document.body.append(document.createElement('ytd-enforcement-message-view-model'))`);
-  await waitFor(() => tab.run('() => !document.querySelector("ytd-enforcement-message-view-model")'), 'the window to go');
+  await tab.run(`() => {
+    const box = document.createElement('tp-yt-paper-dialog');
+    box.append(document.createElement('ytd-enforcement-message-view-model'));
+    document.body.append(box);
+  }`);
+  await waitFor(() => tab.run('() => !document.querySelector("ytd-enforcement-message-view-model, tp-yt-paper-dialog")'), 'the window and its box to go');
   await tab.close();
 });
 

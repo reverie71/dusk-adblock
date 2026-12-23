@@ -14,12 +14,19 @@
   const isVideoAnswer = (data) => Boolean(data?.playabilityStatus || data?.streamingData || data?.videoDetails);
   const isShortAd = (entry) => Boolean(entry?.command?.reelWatchEndpoint?.adClientParams?.isAd);
 
+  const videoLengths = new Map(); // video id -> seconds, needed in part 3
+  function noteLength(details) {
+    if (details?.videoId && Number(details.lengthSeconds) > 0) videoLengths.set(details.videoId, Number(details.lengthSeconds));
+  }
+
   // The video data is the answer itself, its playerResponse, or an item in a list of answers.
   function removeAds(answer) {
     if (!answer || typeof answer !== 'object') return answer;
     for (const part of Array.isArray(answer) ? answer : [answer]) {
       for (const data of [part, part?.playerResponse]) {
-        if (isVideoAnswer(data)) for (const name of Object.keys(data)) if (isAdField(name)) delete data[name];
+        if (!isVideoAnswer(data)) continue;
+        noteLength(data.videoDetails);
+        for (const name of Object.keys(data)) if (isAdField(name)) delete data[name];
       }
       // Shorts: a list of videos in which YouTube marks the ads itself.
       for (const list of [part, part?.reelWatchSequenceResponse]) {
@@ -113,22 +120,30 @@
   const SKIP_BUTTON = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern';
   let soundBefore = null; // whether the video was muted before the ad
 
+  // An ad is normally a video of its own. When YouTube has put it inside the video stream, jumping to the end would skip the video
+  // that you came for. That shows in the length: what is playing is then at least as long as the video of this page.
+  function isInsideVideo(video) {
+    const id = new URLSearchParams(location.search).get('v') ?? /^\/(?:embed|live|shorts)\/([\w-]+)/.exec(location.pathname)?.[1];
+    return video.duration >= (videoLengths.get(id) ?? Infinity) - 1;
+  }
+
   function watchPlayer() {
     const video = document.querySelector('#movie_player video');
     if (!video) return;
     if (document.querySelector('#movie_player.ad-showing')) {
       soundBefore ??= video.muted;
       video.muted = true;
-      if (Number.isFinite(video.duration)) video.currentTime = video.duration;
+      if (Number.isFinite(video.duration) && !isInsideVideo(video)) video.currentTime = video.duration;
       document.querySelector(SKIP_BUTTON)?.click();
     } else if (soundBefore !== null) {
       video.muted = soundBefore;
       soundBefore = null;
     }
-    // The "ad blockers are not allowed" window pauses the video. lists/own.txt hides the window.
+    // The "ad blockers are not allowed" window pauses the video. lists/own.txt hides the window until it is taken away here, box
+    // and all: only its content would leave an empty box.
     const warning = document.querySelector('ytd-enforcement-message-view-model');
     if (warning) {
-      warning.remove();
+      (warning.closest('tp-yt-paper-dialog') ?? warning).remove();
       if (video.paused) video.play().catch(() => {});
     }
   }
