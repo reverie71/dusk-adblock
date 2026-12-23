@@ -17,7 +17,7 @@ The number on the toolbar button is how many requests were blocked on the page. 
 ## What you should know
 
 - **Sometimes a cookie banner is accepted.** Our own script never clicks "accept", but the filter lists do on some sites, mostly where the only other choice is to pay. The trackers behind it are blocked either way.
-- **YouTube changes often**, so this part can stop working from one day to the next. In December 2026 it was tested on the real site, in a browser that was not signed in: videos started without an ad, as fast as before. Live videos and Shorts were tested on a made-up page only.
+- **YouTube changes often**, so this part can stop working from one day to the next. In December 2026 it was tested on the real site, signed in and signed out. Normal videos, a link with a start time, jumping ahead and back, a playlist, a live video and Shorts played without an ad.
 - Filters that Chrome's rules cannot express are left out. `npm run build` prints how many and why. Filters for pop-up windows are among them.
 - Some of the pages that links go through first, such as Facebook's, can warn you about a harmful site. Going straight to the real address skips that warning.
 - On a site where you switched blocking off, ads in a YouTube video inside that page are still skipped. The "YouTube ads" switch turns that off.
