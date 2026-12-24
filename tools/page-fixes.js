@@ -440,9 +440,10 @@
     try { document.cookie = parts.join('; '); } catch { return false; } // a page without an origin has no cookies
     return cookieNow(key) === text;
   }
+  // Asks for the page again, so that the site gets the cookie. Right away, before the page has loaded anything. Only once, also when
+  // the site takes the cookie away each time.
   function reloadOnce(changed) {
-    if (!changed) return;
-    addEventListener('load', () => location.reload(), { once: true });
+    if (changed && performance.getEntriesByType('navigation')[0]?.type !== 'reload') location.reload();
   }
   const STORED_WORDS = { emptyObj: '{}', emptyArr: '[]', emptyStr: '', "''": '', '""': '' };
   function setItem(storageName, key, value) {

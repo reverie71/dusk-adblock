@@ -49,9 +49,10 @@ const SITES = {
   },
   'cookies': {
     filters: ["trusted-set-cookie, consent, '{\"ads\":false,\"ok\":true}', 1year", 'set-cookie, banner, dismissed', 'set-local-storage-item, seen, true', "trusted-set-local-storage-item, choice, '{\"a\":1}'", 'set-local-storage-item, /^track/, $remove$', 'set-session-storage-item, x, emptyArr', 'remove-cookie, visits', 'trusted-set-cookie-reload, once, yes'],
-    page: `add(document.cookie.split('; ').sort()); add([localStorage.seen, localStorage.choice, sessionStorage.x, localStorage.track1 ?? null]); localStorage.track1 = 5; document.cookie = 'visits=3'; sessionStorage.loads = Number(sessionStorage.loads ?? 0) + 1; setTimeout(() => add(sessionStorage.loads), 300)`,
-    results: [['banner=dismissed', 'consent={"ads":false,"ok":true}', 'once=yes'], ['true', '{"a":1}', '[]', null], '2'],
+    page: `add(document.cookie.split('; ').sort()); add([localStorage.seen, localStorage.choice, sessionStorage.x, localStorage.track1 ?? null]); localStorage.track1 = 5; document.cookie = 'visits=3'`,
+    results: [['banner=dismissed', 'consent={"ads":false,"ok":true}', 'once=yes'], ['true', '{"a":1}', '[]', null]],
   },
+  'forgets': { filters: ['set-cookie-reload, once, yes'], page: 'document.cookie = "once=; max-age=0"; add(document.cookie)', results: [''] },
   'elements': {
     filters: ['trusted-click-element, #settings\\, #refuse, , 100', 'ra, onclick|data-x, #lock', 'rc, no-scroll, body, stay', 'set-attr, img.lazy, src, [data-src]', 'href-sanitizer, a.out, ?url', 'href-sanitizer, a.code, ?to -base64', "trusted-create-html, #bait-parent, <div id=\"bait\"></div>", 'refresh-defuser, 1', 'disable-newtab-links'],
     html: '<div id="lock" onclick="1" data-x="1"></div><img class="lazy" data-src="/real.png"><a class="out" href="/go?url=https%3A%2F%2Fshop.example%2Fa">x</a><a class="code" href="/go?to=aHR0cHM6Ly9zaG9wLmV4YW1wbGUvYg==">x</a><div id="bait-parent"></div><button id="settings" onclick="add(\'settings\'); setTimeout(() => { document.body.insertAdjacentHTML(\'beforeend\', `<button id=refuse onclick=add(this.id)></button>`) }, 200)"></button>',
@@ -126,6 +127,20 @@ for (const [name, { results, sorted }] of Object.entries(SITES)) {
     await tab.close();
   });
 }
+
+test('page fixes: a page is asked for again when a cookie needs that, but only once', async () => {
+  for (const site of ['https://cookies.example/', 'https://forgets.example/']) { // "forgets" takes the cookie away each time
+    const from = chrome.requests.length;
+    const tab = await chrome.openTab(`${site}?again`);
+    const loads = () => chrome.requests.slice(from).filter(({ url }) => url === `${site}?again`);
+    if (site.includes('forgets')) await waitFor(() => loads().length > 1, 'the second load');
+    await sleep(500); // nothing more may come
+    assert.equal(loads().length, site.includes('forgets') ? 2 : 1, 'the test above left the cookie on cookies.example');
+    await tab.close();
+  }
+  const first = chrome.requests.filter(({ url }) => url === 'https://cookies.example/').map(({ headers }) => headers.cookie ?? '');
+  assert.deepEqual(first.map((cookies) => cookies.includes('once=yes')), [false, true]);
+});
 
 test('a site in two tables gets the fixes of both', async () => {
   const tab = await chrome.openTab('https://set.example/');
