@@ -27,7 +27,8 @@ export async function waitFor(check, what, ms = 10000) {
   }
 }
 
-// A web server that plays every website. `pages` maps 'host/path' to HTML. Everything else gets an empty answer.
+// A web server that plays every website. `pages` maps 'host/path' to HTML, or to a list of pieces that come one after the other, like
+// over a slow connection. Everything else gets an empty answer.
 // `requests` collects what arrived: a blocked request never gets here.
 async function startServer(folder, pages) {
   const key = path.join(folder, 'key.pem');
@@ -45,7 +46,8 @@ async function startServer(folder, pages) {
       const type = page !== undefined ? (pathname.startsWith('/youtubei/') ? 'application/json' : 'text/html')
         : { script: 'text/javascript', style: 'text/css' }[request.headers['sec-fetch-dest']] ?? 'text/plain';
       response.writeHead(200, { 'content-type': type, 'access-control-allow-origin': '*' });
-      response.end(page ?? '');
+      const pieces = [page ?? ''].flat();
+      pieces.forEach((piece, i) => setTimeout(() => (i === pieces.length - 1 ? response.end(piece) : response.write(piece)), 150 * i));
     });
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));

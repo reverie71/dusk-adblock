@@ -406,15 +406,28 @@
   // Changes the text of elements, mostly scripts, before they run.
   function changeText(nodeName, change) {
     const wanted = nameTest(nodeName, 'i');
+    const isCode = (node) => /^(script|style)$/i.test(node?.nodeName);
+    const changed = new WeakMap(); // element -> { before, after }: its own text, and what we made of it
     const visit = (node) => {
       if (!wanted.test(node.nodeName)) return;
-      const before = node.textContent;
+      const now = node.textContent;
+      const last = changed.get(node);
+      if (now === last?.after) return;
+      // On a slow connection a script comes in pieces, and the next one is added to what we made of the ones before.
+      const before = last && isCode(node) && now.startsWith(last.after) ? last.before + now.slice(last.after.length) : now;
       const after = change(before);
-      if (after === before) return;
+      if (after === now) return;
+      changed.set(node, { before, after });
       try { node.textContent = after; } catch { /* the page only allows its own script texts */ }
     };
-    const observer = new MutationObserver((changes) => { for (const { addedNodes } of changes) for (const node of addedNodes) { visit(node); if (node.childElementCount) node.querySelectorAll('*').forEach(visit); } });
-    observer.observe(document, { childList: true, subtree: true });
+    const observer = new MutationObserver((changes) => {
+      for (const { target, addedNodes } of changes) {
+        for (const node of addedNodes) { visit(node); if (node.childElementCount) node.querySelectorAll('*').forEach(visit); }
+        const element = target.nodeType === Node.TEXT_NODE ? target.parentNode : target;
+        if (isCode(element)) visit(element); // a next piece of its text
+      }
+    });
+    observer.observe(document, { childList: true, characterData: true, subtree: true });
     document.querySelectorAll('*').forEach(visit);
     addEventListener('load', () => later(() => observer.disconnect(), 10000), { once: true });
   }

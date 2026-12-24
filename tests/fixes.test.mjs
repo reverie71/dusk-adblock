@@ -60,6 +60,7 @@ const SITES = {
     results: ['settings', 'refuse', ['<div id="lock"></div>', '/real.png', 'https://shop.example/a', 'https://shop.example/b', true, 'x']],
   },
   'script-text': { filters: ['rmnt, script, badWord', 'trusted-rpnt, script, /wait = \\d+/, wait = 0, condition, timer', 'rpnt, #text, SOLD, FREE'], page: ['add("badWord")', '/* timer */ wait = 30; add(wait)', '/* other */ wait = 30; add(wait)'], results: [0, 30] },
+  'slow-script-text': { filters: ['rmnt, script, badWord', 'trusted-rpnt, script, /wait = \\d+/, wait = 0, condition, timer'], page: '', results: [0, 30] }, // its page comes in pieces, see below
   'calls': {
     filters: ['trusted-replace-argument, document.querySelector, 0, json:"title", condition, adframe', "trusted-suppress-native-method, Element.prototype.setAttribute, '\"data-ad\"', prevent", 'trusted-override-element-method, HTMLAnchorElement.prototype.click, a[target]', 'trusted-replace-outbound-text, String.prototype.trim, ad, no', 'prevent-innerHTML, #box, wall', 'trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch', 'spoof-css, #box, display, block'],
     html: '<div id="box" style="display:none"></div>',
@@ -92,6 +93,8 @@ for (const [name, { page, html = '' }] of Object.entries(SITES)) {
   pages[`${name}.example/`] = `${START}${html}${[page].flat().map((code) => `<script>${code}</script>`).join('')}`;
   for (const [file, text] of Object.entries(FILES)) pages[`${name}.example${file}`] = text;
 }
+
+pages['slow-script-text.example/'] = [`${START}<script>`, 'add("bad', 'Word")</script><script>/* timer */ wait =', ' 30; add(wait)</script><script>', '/* other */ wait = 30; add(wait)</script>'];
 
 let chrome;
 before(async () => {
