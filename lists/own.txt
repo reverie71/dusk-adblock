@@ -3,6 +3,9 @@
 ! The Roku Channel shows "Ad Blocker Alert" when a test box named .text-ad is hidden. Found by testing.
 @@||roku.com^$generichide
 !
+! Fandom's "are you an adult or a kid" window. uBlock's list blocks it, but an exception in EasyList's cookie list lets it through again.
+||static.wikia.nocookie.net/silversurfer/prod/latest/ageGateUnit-pathfinder.js^$script,domain=fandom.com,important
+!
 ! YouTube's "Ad blockers are not allowed" window.
 youtube.com##tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)
 !

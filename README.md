@@ -1,6 +1,6 @@
 # Dusk Adblock
 
-An ad and tracker blocker for Chrome. It has no account, no server and no dependencies. The code is about 2,300 lines, written for this project. What to block comes from public filter lists, see [Credits](#credits-and-license).
+An ad and tracker blocker for Chrome. It has no account, no server and no dependencies. The code is about 3,000 lines, written for this project. What to block comes from public filter lists, see [Credits](#credits-and-license).
 
 This is an early version (0.1.0). It is not in the Chrome Web Store.
 

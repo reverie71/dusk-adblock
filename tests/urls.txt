@@ -65,6 +65,9 @@ xmlhttprequest https://www.youtube.com/pagead/adview?ai=x https://www.youtube.co
 xmlhttprequest https://www.youtube.com/youtubei/v1/player/ad_break https://www.youtube.com
 xmlhttprequest https://www.youtube.com/api/stats/ads?ver=2 https://www.youtube.com
 
+! BLOCK: Fandom's age window, which one of the lists lets through
+script https://static.wikia.nocookie.net/silversurfer/prod/latest/ageGateUnit-pathfinder.js https://minecraft.fandom.com
+
 ! ALLOW: YouTube
 xmlhttprequest https://www.youtube.com/youtubei/v1/player?prettyPrint=false https://www.youtube.com
 xmlhttprequest https://www.youtube.com/youtubei/v1/next?prettyPrint=false https://www.youtube.com
