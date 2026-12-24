@@ -28,7 +28,7 @@ The number on the toolbar button is how many requests were blocked on the page. 
 
 You need Chrome 123 or newer.
 
-1. Download this repository and unpack it.
+1. Click the green **Code** button at the top of this page, then **Download ZIP**, and unpack the file.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder.
 
@@ -66,7 +66,7 @@ Where to find things:
 - `tools` holds the build. `tools/page-fixes.js` has the fixes that run inside pages. The build puts it in `extension/fixes`, together with the sites that need them.
 - `extension/background.js` and `extension/lib` apply the settings.
 - `extension/youtube`, `extension/cookies` and `extension/hide/advanced.js` run inside pages.
-- `extension/stand-ins` has the harmless copies of ad and tracker scripts.
+- `extension/stand-ins` has the harmless stand-ins for ad and tracker scripts, also our own code.
 
 ## Credits and license
 
