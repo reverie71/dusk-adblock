@@ -1,3 +1,6 @@
+# The same line endings everywhere. Git on Windows would change them, and then a build gives other files
+* text=auto eol=lf
+
 # Built from the lists by "npm run build", not written by hand
 extension/rules/*.json linguist-generated
 extension/hide/*.json linguist-generated
