@@ -4,6 +4,11 @@ An ad and tracker blocker for Chrome. It has no account, no server and no depend
 
 This is an early version (0.1.0). It is not in the Chrome Web Store.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/menu-dark.png">
+  <img src="pictures/menu-light.png" width="282" alt="The menu of the extension. One switch for the site you are on, and four for every site: ads and trackers, cookie banners and pop-ups, tracking links, YouTube ads.">
+</picture>
+
 ## What it does
 
 - **Ads and trackers.** Requests on the lists are stopped before they leave the browser, and the empty boxes that are left behind are hidden. Some sites stop working when an ad script is missing or notice that it is. They get a harmless stand-in for the script, or a small fix to the page.
@@ -67,6 +72,7 @@ Where to find things:
 - `extension/background.js` and `extension/lib` apply the settings.
 - `extension/youtube`, `extension/cookies` and `extension/hide/advanced.js` run inside pages.
 - `extension/stand-ins` has the harmless stand-ins for ad and tracker scripts, also our own code.
+- `key` in `extension/manifest.json` gives every copy the same ID. Without it, Chrome makes the ID from the path of your folder, and websites could recognize you by it.
 
 ## Credits and license
 

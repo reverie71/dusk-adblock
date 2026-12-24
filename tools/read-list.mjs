@@ -38,6 +38,9 @@ export function withoutYouTube(line) {
   return isFor(all) || YOUTUBE_ADDRESS.test(line) ? null : line;
 }
 
+// Some page fixes can put new text or code into a page. As in uBlock Origin, only its own lists may use those.
+export const mayUse = (file, line) => file.startsWith('ublock-') || !/\+js\(\s*["'`]?(trusted-|rpnt|replace-node-text)/.test(line);
+
 export function readList(file, seen = new Set()) {
   seen.add(path.resolve(file));
   const lines = [];

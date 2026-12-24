@@ -7,7 +7,7 @@ import { convertFixes } from './convert-fixes.mjs';
 import { convertHiding } from './convert-hiding.mjs';
 import { convertNetwork, PRIORITY } from './convert-network.mjs';
 import { linkRules } from './link-rules.mjs';
-import { readList, withoutYouTube } from './read-list.mjs';
+import { mayUse, readList, withoutYouTube } from './read-list.mjs';
 import { STAND_IN_NAMES } from './stand-in-names.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +35,8 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
 
   const groups = { ads: read('own.txt'), trackers: [], cookies: [], links: [] };
   for (const { file, group } of JSON.parse(fs.readFileSync(path.join(lists, 'sources.json'), 'utf8'))) {
-    groups[group].push(...(FOR_YOUTUBE_TOO.includes(file) ? read(file) : read(file).map(withoutYouTube).filter((line) => line !== null)));
+    const lines = read(file).filter((line) => mayUse(file, line));
+    groups[group].push(...(FOR_YOUTUBE_TOO.includes(file) ? lines : lines.map(withoutYouTube).filter((line) => line !== null)));
   }
 
   // Requests to block, and what the lists say about whole sites and links.

@@ -85,6 +85,10 @@ async function flip(page, selector) {
   await site.close();
 }
 
+// Websites can find out the ID. Without the key in the manifest, Chrome makes it from the path of the folder, which here is a new one
+// each time. Then it would be a different one for everybody, and a way to recognize people.
+test('every copy of the extension has the same ID', () => assert.equal(chrome.id, 'kmpcneinfmclfjboafefbjepgelapjcj'));
+
 test('an ad file is blocked, its box is hidden, and the page itself is untouched', async () => {
   chrome.requests.length = 0;
   const tab = await chrome.openTab('https://news.example/');

@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Blocks ads, trackers, cookie banners, tracking links and scam sites. Works on your computer only: no account, no server.",
   "minimum_chrome_version": "123",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArMCgPxEGONlv0d+Kd3BO3ozCY7tjNYt3OW1Uf4FU7AdghkuRWxM8BXYC8n8Z9IyvWVribF3BVcgUTi8nbi3EpgUWsjAHU0ygX40YUz5RijO9H+GNpUnHUAMKE4w8QRmTCaXYDwmgYEX10/817rXB3K04R+Kf7/zAdQa2nZHq+FeNcypqXWm62ZPGmWTSp8Ld4pcp+a2P06FUWRlOTMlRhvEY5qYtDTPmawj0h0383d5hI7Y/LU6rtasm5eLvLNgsKl8GOhdCHOS0M+ZsXIX84frJFcX1mKcfU0CgPepmNQ18fFSo6Unu//sqdfHc7xSfaFRKeQnUR5fHjm6e9N2ZzQIDAQAB",
   "permissions": [
     "declarativeNetRequest",
     "scripting",

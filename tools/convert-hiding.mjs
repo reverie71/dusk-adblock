@@ -19,6 +19,7 @@ const HOST = /^[a-z0-9.-]+(\.\*)?$/; // example.com, or example.* for every endi
 // Not for us: page fixes (see convert-fixes.mjs), and a :has() inside a :has(), which Chrome rejects.
 const NOT_HIDING = /^\+js\(|^\^|:has\([^)]*:has\(|:-abp-properties\(/;
 const STYLE = /^(.+):style\(([^{}]+)\)$/;
+const LOADS = /:style\(.*(url\(|image-set\(|\\|\/\s*\/)/i; // a style that makes the page load something. uBlock Origin refuses these too
 
 const SELECTORS_PER_BLOCK = 50; // one selector that Chrome rejects takes its whole block down, so blocks are small
 
@@ -65,7 +66,7 @@ export function convertHiding(lines) {
       continue;
     }
     if (selector.startsWith('+js(')) continue;
-    if (NOT_HIDING.test(selector) || hosts.some((host) => host && !HOST.test(host))) { skipped++; continue; }
+    if (NOT_HIDING.test(selector) || LOADS.test(selector) || hosts.some((host) => host && !HOST.test(host))) { skipped++; continue; }
     const style = STYLE.exec(selector);
     if (style && !needsSteps(style[1])) {
       if (hostText) for (const host of hosts) (styles[host] ??= new Set()).add(selector); else skipped++;

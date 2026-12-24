@@ -9,7 +9,7 @@ import { convertHiding } from '../tools/convert-hiding.mjs';
 import { convertNetwork } from '../tools/convert-network.mjs';
 import { updateLists } from '../tools/update-lists.mjs';
 import { convertFixes, splitArguments, toFix } from '../tools/convert-fixes.mjs';
-import { holds, readList as readFilterList, withoutYouTube } from '../tools/read-list.mjs';
+import { holds, mayUse, readList as readFilterList, withoutYouTube } from '../tools/read-list.mjs';
 import { linkRules } from '../tools/link-rules.mjs';
 import { toSteps } from '../tools/steps.mjs';
 import { namesOf, hidingFor } from '../extension/lib/hide.js';
@@ -81,6 +81,17 @@ test('sites where nothing, or no every-site selector, is hidden: all the ways a 
   }
   for (const host of ['three.com', 'maps.search.com', '192.169.1.5']) assert.equal(selectorsFor(host, table).generic, true, host);
   assert.equal(counts.skipped, 1);
+});
+
+test('a list cannot make a page load something with a style', () => {
+  const { table, counts } = convertHiding(['a.com##.x:style(color: red)', 'a.com##.x:style(background: URL(https://b.example/?seen))', 'a.com##.x:has-text(Ad):style(background: image-set("//b.example" 1x))', 'a.com##.x:style(background: u\\72l(b))']);
+  assert.deepEqual([table.styles, table.advanced, counts.skipped], [{ 'a.com': ['.x:style(color: red)'] }, {}, 3]);
+});
+
+test('only the lists of uBlock Origin may put code into a page', () => {
+  const strong = ['a.com##+js(trusted-rpnt, script, a, b)', 'a.com##+js(rpnt, script, a, b)', "a.com##+js('trusted-create-html', body, x)"];
+  assert.ok(strong.every((line) => mayUse('ublock-filters.txt', line) && !mayUse('easylist-cookie.txt', line)));
+  assert.ok(mayUse('easylist-cookie.txt', 'a.com##+js(set-cookie, consent, no)'));
 });
 
 test('an exception for a part of a site', () => {
