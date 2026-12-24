@@ -9,6 +9,6 @@
     "build": "node tools/build.mjs",
     "check-regexes": "node tools/check-regexes.mjs",
     "update-lists": "node tools/update-lists.mjs",
-    "test": "node --test --test-reporter=spec \"tests/*.test.mjs\""
+    "test": "node --test --test-force-exit --test-reporter=spec \"tests/*.test.mjs\""
   }
 }

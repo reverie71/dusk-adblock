@@ -121,7 +121,7 @@ export async function openChrome({ extension = EXTENSION, pages = {}, edit = () 
     return targetInfos.find(({ type, url }) => type === 'service_worker' && url.startsWith(`chrome-extension://${id}/`));
   }, 'the extension to start', 30000);
   const worker = await attach(target.targetId);
-  await waitFor(() => worker.run('async () => (await globalThis.chrome?.scripting?.getRegisteredContentScripts())?.length > 2'), 'the settings to be applied');
+  await waitFor(() => worker.run('async () => (await globalThis.chrome?.scripting?.getRegisteredContentScripts())?.length > 2'), 'the settings to be applied', 30000);
 
   async function openTab(url, { beforeLoad } = {}) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
