@@ -31,7 +31,7 @@ The number on the toolbar button is how many requests were blocked on the page. 
 
 ## Install
 
-You need Chrome 123 or newer.
+You need Chrome 123 or newer, on Mac, Windows or Linux.
 
 1. Click the green **Code** button at the top of this page, then **Download ZIP**, and unpack the file.
 2. Open `chrome://extensions` and switch on **Developer mode**.
