@@ -18,7 +18,7 @@ The number on the toolbar button is how many requests were blocked on the page. 
 
 - **Sometimes a cookie banner is accepted.** Our own script never clicks "accept", but the filter lists do on some sites, mostly where the only other choice is to pay. The trackers behind it are blocked either way.
 - **YouTube changes often**, so this part can stop working from one day to the next. In December 2026 it was tested on the real site, signed in and signed out. Normal videos, a link with a start time, jumping ahead and back, a playlist, a live video and Shorts played without an ad.
-- Filters that Chrome's rules cannot express are left out. `npm run build` prints how many and why. Filters for pop-up windows are among them.
+- Some filters are left out, mostly because Chrome's rules cannot express them. `npm run build` prints how many and why. Filters for pop-up windows, and for single scam pages on a site that is fine otherwise, are among them.
 - Some of the pages that links go through first, such as Facebook's, can warn you about a harmful site. Going straight to the real address skips that warning.
 - On a site where you switched blocking off, ads in a YouTube video inside that page are still skipped. The "YouTube ads" switch turns that off.
 - The lists only change when you update them, see below.
@@ -81,4 +81,4 @@ The blocking is only as good as its lists, and other people make those:
 
 Addresses and dates are in `lists/sources.json`. This project is not connected to any of them. It understands the filter syntax that they use, but has none of their code.
 
-The whole project is under the GNU General Public License, version 3 or later, see [LICENSE](LICENSE).
+Our own code is under the GNU General Public License, version 3 or later, see [LICENSE](LICENSE). The lists, and the files that are built from them, keep the licenses in the table.
