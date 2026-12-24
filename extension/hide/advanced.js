@@ -38,7 +38,6 @@ export function hideAdvanced(filters) {
       return [parent];
     },
     xpath: byXpath,
-    others: (element) => [...document.body.querySelectorAll('*')].filter((other) => !other.contains(element) && !element.contains(other)),
     has: (element, steps) => (run(steps, [element]).length ? [element] : []),
     not: (element, steps) => (run(steps, [element]).length ? [] : [element]),
     text: (element, text) => (matcher(text)(element.textContent) ? [element] : []),
@@ -49,8 +48,14 @@ export function hideAdvanced(filters) {
     attribute: (element, name, value) => ([...element.attributes].some((a) => wholeMatcher(name)(a.name) && (value === undefined || wholeMatcher(value)(a.value))) ? [element] : []),
   };
 
+  // Everything on the page that is not one of these elements, around one or inside one.
+  const others = (elements) => [...document.body.querySelectorAll('*')].filter((other) => !elements.some((element) => other.contains(element) || element.contains(other)));
+
   function run(steps, elements) {
     for (const [name, ...args] of steps) {
+      if (name === 'others') { elements = others(elements); continue; }
+      // '//div' searches the whole page, wherever it starts. Once is enough.
+      if (name === 'xpath' && /^\(*\//.test(args[0])) elements = elements.slice(0, 1);
       elements = [...new Set(elements.flatMap((element) => [...STEPS[name](element, ...args)]))].filter(Boolean);
       if (!elements.length) break;
     }
@@ -95,6 +100,7 @@ export function hideAdvanced(filters) {
   }
 
   let planned = false;
+  let took = 0; // how long the last look took, in milliseconds
   const observer = new MutationObserver(plan);
   const observe = () => observer.observe(document, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'id', 'href', 'src', 'style'] });
   function plan() {
@@ -103,10 +109,15 @@ export function hideAdvanced(filters) {
     setTimeout(() => {
       planned = false;
       observer.disconnect(); // our own changes are not news
-      look();
+      timedLook();
       if (working.size) observe();
-    }, 60);
+    }, Math.max(60, Math.min(took * 10, 5000))); // a slow filter on a big page never takes more than a tenth of the time
+  }
+  function timedLook() {
+    const start = performance.now();
+    look();
+    took = performance.now() - start;
   }
   observe();
-  look();
+  timedLook();
 }

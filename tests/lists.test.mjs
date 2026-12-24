@@ -161,7 +161,10 @@ test('advanced hiding becomes steps', () => {
   assert.deepEqual(toSteps('div.post:has-text(Sponsored):upward(2) > a'), { steps: [['find', 'div.post'], ['text', 'Sponsored'], ['up', 2], ['child', 'a']] });
   assert.deepEqual(toSteps('.x:not(:has-text(/a\\)b/)):remove()'), { steps: [['find', '.x'], ['not', [['text', '/a\\)b/']]]], action: 'remove' });
   assert.deepEqual(toSteps('p:has(+ div:has-text(x)):style(color: red)'), { steps: [['find', 'p'], ['has', [['next', 'div'], ['text', 'x']]]], action: 'style', value: 'color: red' });
-  assert.equal(toSteps('.a, .b:has-text(x)'), null);
+  assert.deepEqual(toSteps('#a, .b:others()'), { steps: [['find', '#a, .b'], ['others']] });
+  assert.equal(toSteps('.a:has-text(x), .b'), null);
+  assert.deepEqual(toSteps(':xpath(//b[contains(text(),"VPN")]/../..)'), { steps: [['xpath', '//b[contains(text(),"VPN")]/../..']] });
+  assert.deepEqual(toSteps(':matches-path(/market) a[href^="/x/?y="]'), { steps: [['find', 'html'], ['path', '/market'], ['find', 'a[href^="/x/?y="]']] });
 });
 
 test('updating the lists replaces them only when every download is good', async () => {

@@ -40,10 +40,12 @@ function nested(text) {
 }
 
 // Where the bracket at `open` closes. Skips what is in quotes, in [...] or in a regular expression.
-function closing(text, open) {
+function closing(text, open, mayBeRegex = true) {
   let depth = 0;
   let quote = '';
-  const isRegex = text[open + 1] === '/';
+  const path = /^\/[\w/-]*\)/.exec(text.slice(open + 1)); // '/marketplace' is a plain path, not the start of a regular expression
+  if (path) return open + path[0].length;
+  const isRegex = mayBeRegex && text[open + 1] === '/';
   if (isRegex) {
     const end = /\/[a-z]*\)/g;
     for (end.lastIndex = open + 2; ;) {
@@ -62,8 +64,9 @@ function closing(text, open) {
   return -1;
 }
 
-// Cuts 'a.b > c ~ d' at the signs between elements: [['', 'a.b'], ['>', 'c'], ['~', 'd']].
-function cut(css) {
+// Cuts 'a.b > c ~ d' at the signs between elements: [['', 'a.b'], ['>', 'c'], ['~', 'd']]. A comma only works at the start of a
+// filter: in '#link, #timer:others()' the steps go on from both.
+function cut(css, atStart = false) {
   const pieces = [];
   let sign = '';
   let piece = '';
@@ -74,7 +77,7 @@ function cut(css) {
     const c = css[i];
     if (quote) { if (c === quote) quote = ''; } else if (c === '"' || c === "'") quote = c;
     else if ('(['.includes(c)) depth++; else if (')]'.includes(c)) depth--;
-    if (!depth && !quote && c === ',') throw new Error('two selectors');
+    if (!depth && !quote && c === ',' && !atStart) throw new Error('two selectors');
     if (!depth && !quote && /[\s>+~]/.test(c)) {
       if (piece) add();
       sign += c;
@@ -101,7 +104,7 @@ function readSteps(selector, inside) {
   const addCss = (css) => {
     if (!css.trim()) return;
     if (steps.length || inside) steps.push(...following(inside && !steps.length && !/^[>+~]/.test(css) ? ` ${css}` : css));
-    else if (cut(css)) steps.push(['find', css.trim()]);
+    else if (cut(css, true)) steps.push(['find', css.trim()]);
   };
   let css = '';
   let i = 0;
@@ -109,7 +112,7 @@ function readSteps(selector, inside) {
     const [all, name] = /^:([a-z-]+)\(/.exec(selector.slice(i)) ?? [];
     if (!name) { css += selector[i++]; continue; }
     const open = i + all.length - 1;
-    const end = closing(selector, open);
+    const end = closing(selector, open, name !== 'xpath'); // an XPath may start with a slash too
     if (end < 0) return null;
     const text = selector.slice(open + 1, end);
     if (ACTIONS[name]) {
@@ -118,8 +121,9 @@ function readSteps(selector, inside) {
       return steps.length ? { steps, action: ACTIONS[name], ...(text && { value: unquote(text) }) } : null;
     }
     if (!OPERATORS[name] || (NATIVE.has(name) && !needsSteps(text))) { css += selector.slice(i, end + 1); i = end + 1; continue; }
-    // ':has-text(x)' on its own means any element, a path or screen test on its own only needs the page.
-    addCss(css || (steps.length || inside ? '' : /^matches-(path|media)$/.test(name) ? 'html' : '*'));
+    // ':has-text(x)' on its own means any element, a path or screen test on its own only needs the page. An XPath on its own searches
+    // the page by itself: doing that again for every element takes many seconds.
+    addCss(css || (steps.length || inside || name === 'xpath' ? '' : /^matches-(path|media)$/.test(name) ? 'html' : '*'));
     css = '';
     const [step, read] = OPERATORS[name];
     if (step) steps.push([step, ...read(text)]);

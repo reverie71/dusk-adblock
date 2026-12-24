@@ -79,10 +79,13 @@ const BOXES = `<div class="post" id="a"><b><i>Sponsored</i></b></div><div class=
   <div id="e" style="position:fixed">Subscribe</div><div id="f">Subscribe</div><section id="g"><h2>Ad</h2></section><section id="h"><h2>Add</h2></section><div id="i">one</div><div id="j">two</div>`;
 const HIDING = [
   'boxes.example##.post:has-text(Sponsored)', 'boxes.example##.wall:remove-attr(data-w)', 'boxes.example##.tall:style(height: auto !important)', 'boxes.example##body > div:matches-css(position: fixed):has-text(/subscribe/i)',
+  `big.example##:xpath('//*[contains(text(),"blocking software")]/..')`, 'link.example###go, #timer:others()',
   'boxes.example##h2:has-text(/^Ad$/):upward(section)', 'boxes.example##:matches-path(/other/) #i', 'boxes.example##:matches-path(/start/) #j', 'boxes.example###late:has-text(Ad):remove()',
 ];
 
-const pages = { 'boxes.example/start': BOXES, 'clean.example/': '<p>hi</p><script>fetch("/data"); fetch("/data2")</script>', 'news.example/': '<p>news</p>',
+const pages = { 'boxes.example/start': BOXES,
+  'big.example/': `<script>const start = performance.now(); addEventListener('load', () => setTimeout(() => { window.waited = performance.now() - start; }, 300));</script><div id=wall><b>blocking software</b></div>${'<p>news</p>'.repeat(9000)}`,
+  'link.example/': '<div id=ad>ad</div><main><i id=go>go</i><i id=timer>5</i><u id=other>ad</u></main>', 'clean.example/': '<p>hi</p><script>fetch("/data"); fetch("/data2")</script>', 'news.example/': '<p>news</p>',
   'busy.example/': '<script src="https://ad.doubleclick.net/ad.js"></script><script src="https://www.googletagmanager.com/gtag/js?id=1"></script><script>fetch("/data")</script>' };
 for (const [name, { page, html = '' }] of Object.entries(SITES)) {
   pages[`${name}.example/`] = `${START}${html}${[page].flat().map((code) => `<script>${code}</script>`).join('')}`;
@@ -140,6 +143,22 @@ test('advanced hiding: finds, hides, changes and removes', async () => {
   await waitFor(async () => (await hidden()) === 'begj', 'the change').catch(() => {});
   assert.equal(await hidden(), 'begj', 'a box that is used for something else comes back');
   assert.equal(await tab.run('() => document.querySelector("#late")'), null);
+  await tab.close();
+});
+
+test('advanced hiding: a search of a whole big page does not hold it up', async () => {
+  const tab = await chrome.openTab('https://big.example/');
+  await waitFor(() => tab.run('() => window.waited'), 'the page');
+  assert.ok(await tab.run('() => window.waited') < 2500);
+  assert.equal(await tab.run('() => getComputedStyle(document.querySelector("#wall")).display'), 'none');
+  await tab.close();
+});
+
+test('advanced hiding: everything but the boxes that are named', async () => {
+  const tab = await chrome.openTab('https://link.example/');
+  const shown = () => tab.run('() => [...document.querySelectorAll("[id]")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.id).join()');
+  await waitFor(async () => (await shown()) === 'go,timer', 'the boxes').catch(() => {});
+  assert.equal(await shown(), 'go,timer');
   await tab.close();
 });
 
