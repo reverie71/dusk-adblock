@@ -132,7 +132,13 @@
     }
     return found;
   }
-  const all = (selector) => places().flatMap((place) => [...place.querySelectorAll(selector)]);
+  // One look asks for the same things a few times. The answer is kept until that look is over.
+  const answers = new Map();
+  function all(selector) {
+    if (!answers.size) queueMicrotask(() => answers.clear());
+    if (!answers.has(selector)) answers.set(selector, places().flatMap((place) => [...place.querySelectorAll(selector)]));
+    return answers.get(selector);
+  }
 
   function floats(element) {
     for (let e = element; e && e !== document.body; e = e.parentElement ?? e.getRootNode().host) {
