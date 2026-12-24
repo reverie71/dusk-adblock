@@ -123,10 +123,12 @@
   // A link to another page is not a button.
   const staysHere = (button) => button.localName !== 'a' || /^(#.*|javascript:.*|)$/.test(button.getAttribute('href') ?? '');
 
+  // Without drawings (SVG). They have no text and cannot be clicked, and Chrome gives an error when asked for a closed-off part of one.
+  const find = (place, selector) => [...place.querySelectorAll(selector)].filter((element) => element instanceof HTMLElement);
   // The page, and the closed-off parts (shadow roots) that some banners live in.
   function places() {
     const found = [document];
-    for (const element of document.querySelectorAll('body > *, body > * > *')) {
+    for (const element of find(document, 'body > *, body > * > *')) {
       const inside = element.localName.includes('-') || element.id || element.className ? chrome.dom.openOrClosedShadowRoot(element) : null;
       if (inside) found.push(inside);
     }
@@ -136,7 +138,7 @@
   const answers = new Map();
   function all(selector) {
     if (!answers.size) queueMicrotask(() => answers.clear());
-    if (!answers.has(selector)) answers.set(selector, places().flatMap((place) => [...place.querySelectorAll(selector)]));
+    if (!answers.has(selector)) answers.set(selector, places().flatMap((place) => find(place, selector)));
     return answers.get(selector);
   }
 
@@ -147,7 +149,7 @@
     return false;
   }
 
-  const buttonsIn = (box) => [...box.querySelectorAll(BUTTON)].filter((button) => staysHere(button) && isVisible(button));
+  const buttonsIn = (box) => find(box, BUTTON).filter((button) => staysHere(button) && isVisible(button));
 
   // Visible boxes that ask about cookies.
   function* banners(alsoYes = null) {
@@ -251,7 +253,7 @@
 
   // Switches off what can be switched off. Returns whether it is safe to save: only then nothing optional is left on.
   async function switchOff(box) {
-    const switches = () => [...box.querySelectorAll(SWITCH)];
+    const switches = () => find(box, SWITCH);
     const on = () => switches().filter((element) => isOn(element) && !isLocked(element));
     if (!switches().length || box.querySelector('input[type="radio"], select')) return false; // a window that works in some other way
     for (const element of on()) if (isOn(element)) element.click(); // one may switch others along with it

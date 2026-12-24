@@ -36,6 +36,9 @@ const pages = {
   'inside-no.example/': twoStep({ switches: box('Marketing', 'checked'), buttons: '<button data-do="yes">Accept all</button><button data-do="no">Reject all</button><button data-do="save">Save</button>' }),
   'lines.example/': twoStep({ switches: [1, 2, 3].map((n) => `<p>Purpose ${n} <button onclick="this.nextElementSibling.setAttribute('aria-pressed', 'false')">Reject</button><button aria-pressed="true" data-name="${n}">Accept</button></p>`).join('') }),
   'shadow.example/': inShadow(twoStep({ switches: box('Marketing', 'checked') })),
+  // Drawings: many pages start with their icons, and some have one in the banner that is named after cookies.
+  'drawing.example/': twoStep({ switches: box('Marketing', 'checked'), wrap: (html) => `<svg id="icons" width="0" height="0"><symbol id="arrow"></symbol></svg>${html}` }),
+  'icon.example/': twoStep({ first: '<svg class="cookie-icon" width="20" height="20"><circle r="9"/></svg><button data-do="yes">Accept all</button><button data-do="open">Manage options</button>', switches: box('Marketing', 'checked') }),
   'frame.example/': '<iframe src="https://messages.example/" style="position:fixed;bottom:0;width:600px;height:300px"></iframe>',
   'messages.example/': `<body>We and our partners value your privacy. <button onclick="fetch('/saved?yes')">Accept</button><button onclick="fetch('/saved?no'); document.body.innerHTML = ''">Reject all</button></body>`,
   // From here on: nothing may be saved.
@@ -76,6 +79,15 @@ test('settings are opened, everything optional is switched off, and that is save
   assert.deepEqual(await answer('shadow.example'), ['?save=']);
   assert.deepEqual((await answer('inside-no.example')).map((text) => text.split('=')[0]), ['?no'], 'a "no" button in the settings is even better');
   assert.deepEqual(await answer('frame.example', 'messages.example'), ['?no']);
+});
+
+test('drawings on the page or in the banner do not get in the way', async () => {
+  for (const site of ['drawing.example', 'icon.example']) {
+    const tab = await chrome.openTab(`https://${site}/`);
+    await waitFor(() => saved(site).length, `an answer on ${site}`);
+    await tab.close();
+    assert.deepEqual(saved(site), ['?save=']);
+  }
 });
 
 test('a banner with nothing to choose is put away without an answer, and the page scrolls again', async () => {
