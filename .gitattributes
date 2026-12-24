@@ -1,0 +1,7 @@
+# Built from the lists by "npm run build", not written by hand
+extension/rules/*.json linguist-generated
+extension/hide/*.json linguist-generated
+extension/hide/*.css linguist-generated
+extension/fixes/* linguist-generated
+extension/links/wrappers.json linguist-generated
+extension/scam/sites.json linguist-generated
