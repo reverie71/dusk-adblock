@@ -20,6 +20,24 @@ export function holds(condition) {
   return text === '1';
 }
 
+// YouTube changes too fast for lists. Its own script (extension/youtube) and lists/own.txt take care of it, and two that work on the
+// same page get in each other's way. This takes YouTube out of a line, and returns null when the line was for YouTube only.
+// A line for other sites may name YouTube, for example to block a video there that is an ad.
+const YOUTUBE = '(?:[\\w-]+\\.)*(?:(?:youtube|youtube-nocookie|youtubekids|googlevideo|ytimg)\\.com|youtu\\.be)';
+const YOUTUBE_NAME = new RegExp(`^${YOUTUBE}$`, 'i');
+const YOUTUBE_ADDRESS = new RegExp(`^(?:@@)?(?:\\|\\|?|://|\\.)?(?:https?://)?${YOUTUBE}(?![\\w.-])`, 'i');
+
+export function withoutYouTube(line) {
+  // Hiding filters and page fixes start with the sites that they are for. Other filters can have them in an option.
+  const [, before, sites, after] = /^()([^#\s]+)(#@?[?$^%]*#.*)$/.exec(line) ?? /^(.*[$,](?:domain|from)=)([^,]+)(.*)$/.exec(line) ?? [];
+  const mark = after?.startsWith('#') ? ',' : '|';
+  const all = sites?.split(mark) ?? [];
+  const others = all.filter((name) => !YOUTUBE_NAME.test(name));
+  const isFor = (names) => names.some((name) => !name.startsWith('~')); // "~a.com" is everywhere but there
+  if (isFor(others)) return `${before}${others.join(mark)}${after}`;
+  return isFor(all) || YOUTUBE_ADDRESS.test(line) ? null : line;
+}
+
 export function readList(file, seen = new Set()) {
   seen.add(path.resolve(file));
   const lines = [];

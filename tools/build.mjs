@@ -7,7 +7,7 @@ import { convertFixes } from './convert-fixes.mjs';
 import { convertHiding } from './convert-hiding.mjs';
 import { convertNetwork, PRIORITY } from './convert-network.mjs';
 import { linkRules } from './link-rules.mjs';
-import { readList } from './read-list.mjs';
+import { readList, withoutYouTube } from './read-list.mjs';
 import { STAND_IN_NAMES } from './stand-in-names.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,10 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_RULES = 30000; // Chrome promises every extension at least this many list rules
 const HOSTS_PER_RULE = 2000;
 
-// YouTube changes too fast for lists. Its own script (extension/youtube) and lists/own.txt take care of it, and two that work on the
-// same page get in each other's way. EasyList and EasyPrivacy only block and hide there, which is fine.
-const YOUTUBE = /youtube|youtu\.be|googlevideo|ytimg/i;
-const MAY_NAME_YOUTUBE = ['easylist.txt', 'easyprivacy.txt', 'own.txt', 'link-params.txt', 'link-wrappers.txt'];
+// The other downloaded lists do not get to work on YouTube, see withoutYouTube. These two only block and hide there, which is fine.
+const FOR_YOUTUBE_TOO = ['easylist.txt', 'easyprivacy.txt'];
 
 // A table of page fixes together with the code that does them.
 export function withFixCode(table) {
@@ -26,10 +24,7 @@ export function withFixCode(table) {
 }
 
 export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 'extension'), log = console.log } = {}) {
-  const read = (name) => {
-    const lines = readList(path.join(lists, name));
-    return MAY_NAME_YOUTUBE.includes(name) ? lines : lines.filter((line) => !YOUTUBE.test(line));
-  };
+  const read = (name) => readList(path.join(lists, name));
   const entries = (name) => read(name).filter((line) => line && !line.startsWith('!'));
   const write = (name, content) => {
     const file = path.join(out, name);
@@ -39,7 +34,9 @@ export function build({ lists = path.join(ROOT, 'lists'), out = path.join(ROOT, 
   const logSkipped = (skipped) => { for (const [reason, count] of Object.entries(skipped).sort((a, b) => b[1] - a[1])) log(`  skipped ${count}: ${reason}`); };
 
   const groups = { ads: read('own.txt'), trackers: [], cookies: [], links: [] };
-  for (const { file, group } of JSON.parse(fs.readFileSync(path.join(lists, 'sources.json'), 'utf8'))) groups[group].push(...read(file));
+  for (const { file, group } of JSON.parse(fs.readFileSync(path.join(lists, 'sources.json'), 'utf8'))) {
+    groups[group].push(...(FOR_YOUTUBE_TOO.includes(file) ? read(file) : read(file).map(withoutYouTube).filter((line) => line !== null)));
+  }
 
   // Requests to block, and what the lists say about whole sites and links.
   const tooBig = new Set(entries('regexes-too-big.txt'));

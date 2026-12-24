@@ -4,7 +4,7 @@
 // Filters that Chrome's rules cannot express are skipped and counted by reason, so the build can report them.
 //
 // Some filters are not about blocking a request. They are collected apart:
-//   ||bad.example^$document          a whole site to warn about
+//   ||bad.example^$document          a whole site to warn about. $all is that, and everything that other sites load from it
 //   $removeparam=utm_source          a tracking parameter to take out of addresses
 //   ||t.example/go?$urlskip=?url     a link that hides its real address in a parameter
 import { OFF_WORDS } from './convert-hiding.mjs';
@@ -73,7 +73,7 @@ function parseSites(value) {
   return { include, exclude };
 }
 
-// Returns { rule }, { site }, { param, hosts }, { wrapper } or { skip: 'reason' }.
+// Returns { rule }, { site }, { rule, site }, { param, hosts }, { wrapper } or { skip: 'reason' }.
 // `tooBig` has the regular expressions Chrome refuses, and `standIns` says which stand-in file goes with a name in a list: { 'noopjs': { file: 'empty.js', types: ['script'] } }.
 export function toRule({ allow, pattern, options }, standIns = {}, tooBig = new Set()) {
   const has = (name) => options.some((option) => option.name === name);
@@ -83,6 +83,10 @@ export function toRule({ allow, pattern, options }, standIns = {}, tooBig = new 
   if (isRegex && (NOT_FOR_CHROME.test(pattern) || tooBig.has(pattern.slice(1, -1)))) return { skip: 'regular expression that Chrome does not take' };
   if (has('removeparam')) return toParam(allow, pattern, options);
   if (has('urlskip')) return toWrapper(allow, pattern, options);
+
+  const isPage = !allow && options.some(({ name, not }) => ['document', 'all'].includes(name) && !not);
+  const site = isPage && options.every(({ name }) => ['document', 'all', 'popup', 'reason'].includes(name)) ? WHOLE_HOST.exec(pattern)?.[1] : undefined;
+  if (site && !has('all')) return { site };
 
   const condition = {};
   const types = [];
@@ -119,13 +123,11 @@ export function toRule({ allow, pattern, options }, standIns = {}, tooBig = new 
     else if (name === 'document' && allow) { action = { type: 'allowAllRequests' }; priority = PRIORITY.allowSite; }
     else if (name === 'document') continue; // see below
     else if (name === 'popup' && options.some((o) => TYPES[o.name])) continue; // the other types still apply
+    else if (name === 'reason') continue; // only a word to show
     else return { skip: `option "${name}"` };
   }
 
-  if (!allow && options.some(({ name, not }) => name === 'document' && !not)) {
-    const host = WHOLE_HOST.exec(pattern)?.[1];
-    return host && options.length === 1 ? { site: host } : { skip: 'whole pages, but not a whole site' };
-  }
+  if (isPage && !everything) return { skip: 'whole pages, but not a whole site' };
 
   // The filter asks for a stand-in. When we do not have that one, a plain block does the job.
   if (standIn !== undefined && standIns[standIn]) {
@@ -149,7 +151,7 @@ export function toRule({ allow, pattern, options }, standIns = {}, tooBig = new 
     if (text && text !== '|' && text !== '||') condition.urlFilter = text;
     else if (!condition.initiatorDomains && !condition.requestDomains) return { skip: 'pattern matches everything' };
   }
-  return { rule: { priority, action, condition } };
+  return { rule: { priority, action, condition }, site };
 }
 
 // $removeparam=name, on every site or on some.
@@ -221,9 +223,10 @@ export function convertNetwork(lines, standIns = {}, tooBig = new Set()) {
     if (has(filter, ['badfilter', ...Object.values(OFF_WORDS).flat()]) || cancelled.has(textOf(filter))) continue;
     const { rule, site, param, hosts, wrapper, skip: reason } = toRule(filter, standIns, tooBig);
     if (reason) { skip(reason); continue; }
-    if (site) { sites.add(site); continue; }
-    if (param) { params.push({ param, hosts }); continue; }
-    if (wrapper) { wrappers.push(wrapper); continue; }
+    if (site) sites.add(site);
+    if (param) params.push({ param, hosts });
+    if (wrapper) wrappers.push(wrapper);
+    if (!rule) continue;
     const key = JSON.stringify(rule);
     if (seen.has(key)) continue;
     seen.add(key);

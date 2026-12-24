@@ -9,7 +9,7 @@ import { convertHiding } from '../tools/convert-hiding.mjs';
 import { convertNetwork } from '../tools/convert-network.mjs';
 import { updateLists } from '../tools/update-lists.mjs';
 import { convertFixes, splitArguments, toFix } from '../tools/convert-fixes.mjs';
-import { holds, readList as readFilterList } from '../tools/read-list.mjs';
+import { holds, readList as readFilterList, withoutYouTube } from '../tools/read-list.mjs';
 import { linkRules } from '../tools/link-rules.mjs';
 import { toSteps } from '../tools/steps.mjs';
 import { namesOf, hidingFor } from '../extension/lib/hide.js';
@@ -118,6 +118,18 @@ test('parts of a list that are for other blockers are left out', () => {
   assert.deepEqual(readFilterList(path.join(folder, 'list.txt')).filter(Boolean), ['a', 'd', 'inside', 'e']);
 });
 
+test('other lists do not work on YouTube, but keep what they have for other sites', () => {
+  const onlyYouTube = ['youtube.com,m.youtube.com##.x', 'www.youtube.com,~music.youtube.com##+js(set, a, 1)', '||youtube.com/youtubei/v1/log_event', '||r1.googlevideo.com^$media', '/ads/$domain=youtube.com|youtu.be'];
+  assert.deepEqual(onlyYouTube.map(withoutYouTube), onlyYouTube.map(() => null));
+  assert.equal(withoutYouTube('a.com,www.youtube.com,b.*##.x'), 'a.com,b.*##.x');
+  assert.equal(withoutYouTube('||googlevideo.com^$media,domain=youtube.com|a.com,3p'), '||googlevideo.com^$media,domain=a.com,3p');
+  const others = [
+    'nfl.com##+js(trusted-prevent-fetch, imasdk, googlesyndication.com youtube.com ytimg.com)', 'youtubelike.com,youtube.videodeck.net##.x', 'a.com##a[href*="youtube.com"]', '##.x',
+    'a.com>>,~youtube.com##+js(nowoif)', '~youtube.com##.x', '||youtube.com/embed/$domain=a.com', '||youtubevanced.$all', '*$frame,denyallow=youtube.com,domain=a.com', '||a.com^$script,domain=~youtube.com',
+  ];
+  assert.deepEqual(others.map(withoutYouTube), others);
+});
+
 test('more options: short names, methods, everything but, regular expressions, one filter that cancels another', () => {
   assert.deepEqual(convertOne('/x.js$3p,xhr,from=a.com,to=b.com|~c.b.com,method=post').condition, {
     domainType: 'thirdParty', initiatorDomains: ['a.com'], requestDomains: ['b.com'], excludedRequestDomains: ['c.b.com'], requestMethods: ['post'], resourceTypes: ['xmlhttprequest'], urlFilter: '/x.js',
@@ -131,13 +143,20 @@ test('more options: short names, methods, everything but, regular expressions, o
 test('scam sites, stand-ins, parameters and hidden links are collected', () => {
   const standIns = { noopjs: { file: 'empty.js', types: ['script'] } };
   const { rules, sites, params, wrappers } = convertNetwork([
-    '||bad.example^$document', '||a.com/x.js$redirect=noopjs:10', '||a.com/y.js$redirect=unknown', '$removeparam=utm_x', '||b.com^$removeparam=ref',
+    '||bad.example^$document', '||pop.example^$doc,popup', '||a.com/page$document', '||a.com/x.js$redirect=noopjs:10', '||a.com/y.js$redirect=unknown', '$removeparam=utm_x', '||b.com^$removeparam=ref',
     '$removeparam=pf,domain=c.com|d.com', '$removeparam=/^x/', '||go.example/?$urlskip=?url',
   ], standIns);
-  assert.deepEqual(sites, ['bad.example']);
+  assert.deepEqual(sites, ['bad.example', 'pop.example']);
   assert.deepEqual(rules.map(({ action, condition }) => [action.redirect?.extensionPath ?? action.type, condition.resourceTypes]), [['/stand-ins/empty.js', ['script']], ['block', undefined]]);
   assert.deepEqual(params, [{ param: 'utm_x', hosts: [] }, { param: 'ref', hosts: ['b.com'] }, { param: 'pf', hosts: ['c.com', 'd.com'] }]);
   assert.deepEqual(wrappers, [{ urlFilter: '||go.example/?', param: 'url' }]);
+});
+
+test('$all is about the site itself and about everything that is loaded from it', () => {
+  const { rules, sites } = convertNetwork(['||worse.example^$all', '||worst.example^$all,reason=malicious', '||a.com/page/$all', '||b.example^$all,domain=~c.com']);
+  assert.deepEqual(sites, ['worse.example', 'worst.example']);
+  assert.deepEqual(rules.map(({ condition }) => condition.requestDomains ?? condition.urlFilter), [['worse.example', 'worst.example'], ['b.example'], '||a.com/page/']);
+  assert.ok(rules.every(({ condition }) => condition.resourceTypes.includes('script') && !condition.resourceTypes.includes('main_frame')));
 });
 
 test('link rules: a site also gets the names for every site, and names that are too common stay', () => {
